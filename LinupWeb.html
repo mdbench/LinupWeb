@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinupWeb</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+        
+        .container {
+            display: flex;
+            gap: 30px;
+            height: calc(100vh - 150px);
+        }
+        
+        .repo-section {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .file-section {
+            flex: 2;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--secondary);
+            background-color: #f8f9fa;
+        }
+        
+        .upload-area p {
+            margin-top: 10px;
+            color: #7f8c8d;
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .repo-list {
+            margin-top: 20px;
+        }
+        
+        .repo-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .repo-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .file-tree {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .file-item {
+            padding: 8px 5px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .file-item:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .folder::before {
+            content: "📁 ";
+        }
+        
+        .file::before {
+            content: "📄 ";
+        }
+        
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 80%;
+            height: 80%;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: auto;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            color: var(--dark);
+        }
+        
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>LinupWeb</h1>
+        <button id="clearBtn">Clear All Repos</button>
+    </header>
+    
+    <div class="container">
+        <section class="repo-section">
+            <h2>Add Repository</h2>
+            <div class="upload-area" id="dropZone">
+                <input type="file" id="repoUpload" accept=".zip" multiple style="display: none;">
+                <p>⬆️ Drag & drop .zip files here</p>
+                <button id="browseBtn">Browse Files</button>
+            </div>
+            
+            <div class="repo-list">
+                <h2>Your Repositories</h2>
+                <div id="repoContainer"></div>
+            </div>
+        </section>
+        
+        <section class="file-section">
+            <h2>File Explorer</h2>
+            <div id="fileTree"></div>
+        </section>
+    </div>
+    
+    <div class="modal" id="previewModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">&times;</button>
+            <h2 id="fileName"></h2>
+            <pre id="fileContent"></pre>
+        </div>
+    </div>
+
+    <!-- Third-party unzip library -->
+    <script src="https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.min.js"></script>
+    
+    <script>
+        // Database setup
+        const DB_NAME = 'GitRepoExplorer';
+        const DB_VERSION = 1;
+        const REPO_STORE = 'repositories';
+        const FILE_STORE = 'files';
+        let db;
+
+        // Initialize database
+        const initDB = () => {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (event) => {
+                    db = event.target.result;
+                    if (!db.objectStoreNames.contains(REPO_STORE)) {
+                        db.createObjectStore(REPO_STORE, { keyPath: 'id', autoIncrement: true });
+                    }
+                    if (!db.objectStoreNames.contains(FILE_STORE)) {
+                        const store = db.createObjectStore(FILE_STORE, { keyPath: 'id', autoIncrement: true });
+                        store.createIndex('repoId', 'repoId', { unique: false });
+                        store.createIndex('path', 'path', { unique: false });
+                    }
+                };
+                request.onsuccess = (event) => {
+                    db = event.target.result;
+                    resolve(db);
+                };
+                request.onerror = (event) => reject(event.target.error);
+            });
+        };
+
+        // UI Elements
+        const dropZone = document.getElementById('dropZone');
+        const repoUpload = document.getElementById('repoUpload');
+        const browseBtn = document.getElementById('browseBtn');
+        const repoContainer = document.getElementById('repoContainer');
+        const fileTree = document.getElementById('fileTree');
+        const previewModal = document.getElementById('previewModal');
+        const closeModal = document.getElementById('closeModal');
+        const fileNameEl = document.getElementById('fileName');
+        const fileContentEl = document.getElementById('fileContent');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // Event Listeners
+        browseBtn.addEventListener('click', () => repoUpload.click());
+        repoUpload.addEventListener('change', handleFileUpload);
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = "var(--secondary)";
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = '#ccc';
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            handleFiles(e.dataTransfer.files);
+        });
+        closeModal.addEventListener('click', () => previewModal.style.display = 'none');
+        clearBtn.addEventListener('click', clearAllRepos);
+
+        // File handling
+        async function handleFileUpload(e) {
+            handleFiles(e.target.files);
+        }
+
+        async function handleFiles(files) {
+            for (const file of files) {
+                if (file.name.endsWith('.zip')) {
+                    await processZip(file);
+                }
+            }
+            loadRepos();
+        }
+
+        // Zip processing with fflate
+        async function processZip(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const zipData = new Uint8Array(e.target.result);
+                    const unzipped = fflate.unzipSync(zipData);
+                    
+                    // Save repo metadata
+                    const repoId = await saveRepo(file.name);
+                    
+                    // Process files
+                    for (const [relativePath, fileData] of Object.entries(unzipped)) {
+                        if (fileData) {
+                            await saveFile(repoId, relativePath, fileData);
+                        }
+                    }
+                    resolve();
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Database operations
+        function saveRepo(name) {
+            return new Promise((resolve) => {
+                const transaction = db.transaction([REPO_STORE], 'readwrite');
+                const store = transaction.objectStore(REPO_STORE);
+                const request = store.add({ name, timestamp: new Date() });
+                request.onsuccess = () => resolve(request.result);
+            });
+        }
+
+        function saveFile(repoId, path, data) {
+            return new Promise((resolve) => {
+                const transaction = db.transaction([FILE_STORE], 'readwrite');
+                const store = transaction.objectStore(FILE_STORE);
+                store.add({ repoId, path, data });
+                transaction.oncomplete = resolve;
+            });
+        }
+
+        function loadRepos() {
+            repoContainer.innerHTML = '';
+            const transaction = db.transaction([REPO_STORE], 'readonly');
+            const store = transaction.objectStore(REPO_STORE);
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                request.result.forEach(repo => {
+                    const repoEl = document.createElement('div');
+                    repoEl.className = 'repo-item';
+                    repoEl.innerHTML = `
+                        <span>${repo.name}</span>
+                        <button data-id="${repo.id}" class="view-repo">View</button>
+                    `;
+                    repoContainer.appendChild(repoEl);
+                });
+                
+                // Add event listeners to view buttons
+                document.querySelectorAll('.view-repo').forEach(btn => {
+                    btn.addEventListener('click', () => loadFileTree(parseInt(btn.dataset.id)));
+                });
+            };
+        }
+
+        function loadFileTree(repoId) {
+            fileTree.innerHTML = '';
+            const transaction = db.transaction([FILE_STORE], 'readonly');
+            const store = transaction.objectStore(FILE_STORE);
+            const index = store.index('repoId');
+            const request = index.getAll(repoId);
+            
+            request.onsuccess = () => {
+                const files = request.result;
+                const tree = buildFileTree(files);
+                renderTree(tree, fileTree);
+            };
+        }
+
+        function buildFileTree(files) {
+            const root = {};
+            files.forEach(file => {
+                const pathParts = file.path.split('/');
+                let current = root;
+                
+                pathParts.forEach((part, index) => {
+                    if (!current[part]) {
+                        current[part] = {};
+                    }
+                    if (index === pathParts.length - 1) {
+                        current[part]._file = file;
+                    }
+                    current = current[part];
+                });
+            });
+            return root;
+        }
+
+        function renderTree(tree, container, depth = 0) {
+            const ul = document.createElement('ul');
+            ul.className = 'file-tree';
+            
+            for (const [name, node] of Object.entries(tree)) {
+                if (name === '_file') continue;
+                
+                const li = document.createElement('li');
+                const isFile = node._file;
+                li.className = isFile ? 'file-item file' : 'file-item folder';
+                li.textContent = name;
+                li.style.paddingLeft = `${depth * 15}px`;
+                
+                if (isFile) {
+                    li.dataset.id = node._file.id;
+                    li.addEventListener('click', () => previewFile(node._file));
+                } else {
+                    li.addEventListener('click', () => {
+                        const childUl = li.querySelector('ul');
+                        if (childUl) {
+                            childUl.style.display = childUl.style.display === 'none' ? 'block' : 'none';
+                        }
+                    });
+                }
+                
+                ul.appendChild(li);
+                
+                // Recursively render children
+                if (!isFile && Object.keys(node).length > 1) {
+                    const childContainer = document.createElement('ul');
+                    childContainer.style.display = 'none';
+                    renderTree(node, childContainer, depth + 1);
+                    li.appendChild(childContainer);
+                }
+            }
+            
+            container.appendChild(ul);
+        }
+
+        function previewFile(file) {
+            fileNameEl.textContent = file.path.split('/').pop();
+            
+            // Handle text files
+            if (typeof file.data === 'string') {
+                fileContentEl.textContent = file.data;
+            } 
+            // Handle binary files
+            else {
+                try {
+                    const decoder = new TextDecoder('utf-8');
+                    fileContentEl.textContent = decoder.decode(file.data);
+                } catch {
+                    fileContentEl.textContent = "⚠️ Binary file preview not supported";
+                }
+            }
+            previewModal.style.display = 'flex';
+        }
+
+        function clearAllRepos() {
+            if (confirm("Delete ALL repositories and files?")) {
+                const transaction = db.transaction([REPO_STORE, FILE_STORE], 'readwrite');
+                transaction.objectStore(REPO_STORE).clear();
+                transaction.objectStore(FILE_STORE).clear();
+                transaction.oncomplete = () => {
+                    repoContainer.innerHTML = '';
+                    fileTree.innerHTML = '';
+                };
+            }
+        }
+
+        // Initialize app
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initDB();
+            loadRepos();
+        });
+    </script>
+</body>
+</html>
