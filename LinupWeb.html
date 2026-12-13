@@ -6,242 +6,1336 @@
     <title>LinupWeb</title>
     <style>
         :root {
-            --primary: #2c3e50;
-            --secondary: #3498db;
-            --light: #ecf0f1;
-            --dark: #34495e;
-            --success: #2ecc71;
+            --red-primary: #d90429;
+            --red-deep: #9b001c;
+            --red-soft: rgba(217, 4, 41, 0.12);
+            --blue-primary: #0050d8;
+            --blue-bright: #2563eb;
+            --blue-soft: rgba(0, 80, 216, 0.12);
+            --white: #ffffff;
+            --black: #05070b;
+
+            --bg-main: #ffffff;
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-alt: #f4f7fc;
+            --border: #d0dcf0;
+            --text-main: #0b1528;
+            --text-muted: #4b5d7a;
+            --shadow: 0 8px 24px rgba(0, 35, 102, 0.10);
+            --branch-stroke: rgba(0, 80, 216, 0.11);
+            --branch-accent: rgba(217, 4, 41, 0.13);
         }
-        
+
+        body.dark-mode {
+            --bg-main: #05070b;
+            --surface: rgba(11, 15, 25, 0.93);
+            --surface-alt: #101728;
+            --border: #1e2d4d;
+            --text-main: #ffffff;
+            --text-muted: #a6b8d9;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+            --branch-stroke: rgba(37, 99, 235, 0.22);
+            --branch-accent: rgba(217, 4, 41, 0.22);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        
-        body {
-            background-color: #f5f7fa;
-            color: var(--dark);
-            padding: 20px;
-            min-height: 100vh;
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
         }
-        
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .bg-branches {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-branches .branch-blue {
+            stroke: var(--branch-stroke);
+            fill: none;
+            stroke-linecap: round;
+        }
+
+        .bg-branches .branch-red {
+            stroke: var(--branch-accent);
+            fill: none;
+            stroke-linecap: round;
+        }
+
+        .bg-branches .node-red {
+            fill: var(--branch-accent);
+        }
+
+        .bg-branches .node-blue {
+            fill: var(--branch-stroke);
+        }
+
+        header, .container {
+            position: relative;
+            z-index: 1;
+        }
+
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #ddd;
-            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 14px;
+            flex-shrink: 0;
+            backdrop-filter: blur(6px);
         }
-        
-        h1 {
-            color: var(--primary);
-            font-size: 1.8rem;
-        }
-        
-        .container {
+
+        .brand-wrap {
             display: flex;
-            gap: 30px;
-            height: calc(100vh - 150px);
+            align-items: center;
+            gap: 11px;
         }
-        
-        .repo-section {
-            flex: 1;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            padding: 20px;
-            overflow-y: auto;
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
         }
-        
-        .file-section {
-            flex: 2;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            padding: 20px;
-            overflow-y: auto;
+
+        h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: linear-gradient(90deg, var(--blue-primary), var(--red-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        
-        .upload-area {
-            border: 2px dashed #ccc;
+
+        body.dark-mode h1 {
+            background: linear-gradient(90deg, #4f8eff, #ff3b5c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-right-cluster {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .analytics-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 5px 10px;
             border-radius: 8px;
-            padding: 30px;
-            text-align: center;
-            margin-bottom: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .upload-area:hover {
-            border-color: var(--secondary);
-            background-color: #f8f9fa;
-        }
-        
-        .upload-area p {
-            margin-top: 10px;
-            color: #7f8c8d;
-        }
-        
-        button {
-            background: var(--secondary);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background 0.3s;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            font-size: 11.5px;
             font-weight: 600;
         }
-        
-        button:hover {
-            background: #2980b9;
+
+        button.analytics-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-primary);
+            border: 1px solid transparent;
+            font-size: 11.5px;
+            font-weight: 700;
         }
-        
-        .repo-list {
-            margin-top: 20px;
+
+        button.analytics-chip:hover {
+            border-color: var(--blue-primary);
+            background: var(--blue-soft);
         }
-        
-        .repo-item {
-            padding: 10px;
-            border-bottom: 1px solid #eee;
+
+        body.dark-mode button.analytics-chip {
+            color: #82b4ff;
+        }
+
+        button.analytics-chip.warn {
+            background: var(--red-soft);
+            color: var(--red-primary);
+        }
+
+        button.analytics-chip.warn:hover {
+            border-color: var(--red-primary);
+            background: var(--red-soft);
+        }
+
+        body.dark-mode button.analytics-chip.warn {
+            color: #ff6b84;
+        }
+
+        .download-progress-panel {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: var(--surface-alt);
+            border: 1px solid var(--blue-primary);
+            flex-shrink: 0;
+        }
+
+        .download-progress-panel.active {
+            display: flex;
+        }
+
+        .progress-meta-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
         }
-        
+
+        .progress-track {
+            width: 100%;
+            height: 9px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--blue-primary), var(--red-primary));
+            transition: width 0.16s ease-out;
+        }
+
+        .progress-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .container {
+            display: flex;
+            gap: 18px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .repo-section {
+            flex: 1.05;
+            min-width: 320px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            backdrop-filter: blur(6px);
+        }
+
+        .file-section {
+            flex: 1.95;
+            min-width: 380px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            backdrop-filter: blur(6px);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .section-head h2 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .explorer-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .accent-pill {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-primary);
+            border: 1px solid rgba(0, 80, 216, 0.35);
+            font-weight: 700;
+        }
+
+        body.dark-mode .accent-pill {
+            color: #7ab0ff;
+            border-color: rgba(79, 142, 255, 0.45);
+        }
+
+        .add-repo-compact {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 8px 10px;
+            border: 1.5px dashed var(--blue-primary);
+            border-radius: 8px;
+            background: var(--surface-alt);
+            margin-bottom: 12px;
+            flex-shrink: 0;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .add-repo-compact.drag-active {
+            border-color: var(--red-primary);
+            background: var(--red-soft);
+        }
+
+        .add-repo-compact input[type="url"] {
+            flex: 1;
+            min-width: 150px;
+            padding: 5px 9px;
+            font-size: 12.5px;
+        }
+
+        button, select, input[type="text"], input[type="url"], input[type="number"], input[type="password"], textarea {
+            border-radius: 6px;
+            font-size: 12.5px;
+        }
+
+        button {
+            background: var(--blue-primary);
+            color: var(--white);
+            border: 1px solid transparent;
+            padding: 6px 11px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.18s, transform 0.1s, opacity 0.18s;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--blue-bright);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button.btn-sm {
+            padding: 5px 9px;
+            font-size: 12px;
+        }
+
+        button.btn-red {
+            background: var(--red-primary);
+            color: var(--white);
+        }
+
+        button.btn-red:hover:not(:disabled) {
+            background: var(--red-deep);
+        }
+
+        button.btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        button.btn-outline:hover:not(:disabled) {
+            border-color: var(--blue-primary);
+            background: var(--blue-soft);
+        }
+
+        button.icon-gear-btn {
+            padding: 6px 9px;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        input[type="text"], input[type="url"], input[type="number"], input[type="password"], select, textarea {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 6px 9px;
+            outline: none;
+        }
+
+        input[type="text"]:focus, input[type="url"]:focus, input[type="number"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+            border-color: var(--blue-primary);
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .filter-bar select {
+            max-width: 138px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .filter-bar input[type="text"] {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .repo-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-main);
+        }
+
+        .repo-item {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .repo-item:last-child {
+            border-bottom: none;
+        }
+
         .repo-item:hover {
-            background-color: #f8f9fa;
+            background-color: var(--blue-soft);
         }
-        
+
+        .repo-item.active-repo {
+            background: linear-gradient(90deg, var(--blue-soft), var(--red-soft));
+            border-left: 3.5px solid var(--red-primary);
+        }
+
+        .repo-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .repo-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 13.5px;
+            word-break: break-word;
+        }
+
+        .repo-source-badge {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            background: var(--red-soft);
+            color: var(--red-primary);
+            border: 1px solid rgba(217, 4, 41, 0.35);
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .repo-source-badge {
+            color: #ff6b84;
+        }
+
+        .repo-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .tag-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .tag-chip {
+            font-size: 10.5px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-primary);
+            border: 1px solid rgba(0, 80, 216, 0.3);
+            font-weight: 600;
+        }
+
+        body.dark-mode .tag-chip {
+            color: #82b4ff;
+        }
+
+        .tree-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-main);
+            padding: 8px;
+        }
+
         .file-tree {
             list-style: none;
-            padding-left: 20px;
+            padding-left: 14px;
         }
-        
-        .file-item {
-            padding: 8px 5px;
+
+        .file-tree.root-tree {
+            padding-left: 0;
+        }
+
+        .tree-node-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 5px;
             cursor: pointer;
+            user-select: none;
+            font-size: 13px;
+        }
+
+        .tree-node-row:hover {
+            background-color: var(--blue-soft);
+        }
+
+        .tree-node-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tree-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .env-config-badge {
+            font-size: 10px;
+            padding: 1px 6px;
             border-radius: 4px;
+            font-weight: 700;
+            background: var(--red-soft);
+            color: var(--red-primary);
+            border: 1px solid rgba(217, 4, 41, 0.35);
+            flex-shrink: 0;
         }
-        
-        .file-item:hover {
-            background-color: #e3f2fd;
+
+        body.dark-mode .env-config-badge {
+            color: #ff6b84;
         }
-        
-        .folder::before {
-            content: "📁 ";
+
+        .folder-caret {
+            display: inline-block;
+            width: 12px;
+            font-size: 10px;
+            color: var(--red-primary);
+            font-weight: 800;
         }
-        
-        .file::before {
-            content: "📄 ";
+
+        .node-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
         }
-        
-        /* Modal Styles */
+
+        .context-menu {
+            position: fixed;
+            display: none;
+            min-width: 168px;
+            background: var(--surface);
+            border: 1px solid var(--blue-primary);
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+            padding: 5px;
+            z-index: 3000;
+            backdrop-filter: blur(8px);
+        }
+
+        .context-menu button {
+            width: 100%;
+            justify-content: flex-start;
+            background: transparent;
+            color: var(--text-main);
+            border-radius: 5px;
+            padding: 7px 10px;
+            font-size: 12.5px;
+        }
+
+        .context-menu button:hover {
+            background: var(--blue-soft);
+            color: var(--blue-primary);
+        }
+
+        body.dark-mode .context-menu button:hover {
+            color: #7ab0ff;
+        }
+
+        .context-menu button.ctx-danger:hover {
+            background: var(--red-soft);
+            color: var(--red-primary);
+        }
+
         .modal {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 7, 11, 0.88);
+            display: none;
+            flex-direction: column;
+            z-index: 2000;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-main);
+            color: var(--text-main);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .viewer-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 18px;
+            background: var(--surface-alt);
+            border-bottom: 2px solid var(--blue-primary);
+            flex-shrink: 0;
+        }
+
+        .viewer-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .viewer-title-group h2 {
+            font-size: 1.05rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .viewer-body {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .code-view {
+            background: #090d16;
+            color: #eef4ff;
+            border: 1px solid #1e2d4d;
+            border-left: 4px solid var(--blue-primary);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: 'Consolas', 'Fira Code', monospace;
+            font-size: 13.5px;
+            line-height: 1.55;
+            overflow: auto;
+            white-space: pre;
+            user-select: text;
+            flex: 1;
+        }
+
+        .code-view.env-config-theme {
+            background: #0c0711;
+            border-color: #4a1528;
+            border-left: 4px solid var(--red-primary);
+        }
+
+        .tok-comment { color: #6e82a8; font-style: italic; }
+        .tok-key { color: #5aa2ff; font-weight: 700; }
+        .tok-eq { color: #ff3b5c; font-weight: 800; }
+        .tok-str { color: #7ce39c; }
+        .tok-num { color: #ff9e64; }
+        .tok-bool { color: #ff5c77; font-weight: 700; }
+        .tok-kw { color: #7aa8ff; font-weight: 700; }
+
+        .json-tree-box {
+            background: #090d16;
+            color: #eef4ff;
+            border: 1px solid #1e2d4d;
+            border-left: 4px solid var(--blue-primary);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-family: 'Consolas', 'Fira Code', monospace;
+            font-size: 13.5px;
+            line-height: 1.5;
+            overflow: auto;
+            user-select: text;
+            flex: 1;
+        }
+
+        .json-node {
+            margin-left: 18px;
+        }
+
+        .json-node.root-json {
+            margin-left: 0;
+        }
+
+        .json-toggle {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #7aa8ff;
+            font-weight: 700;
+            user-select: none;
+        }
+
+        .json-toggle:hover {
+            color: #ff4d6d;
+        }
+
+        .json-key { color: #5aa2ff; }
+        .json-str { color: #7ce39c; }
+        .json-num { color: #ff9e64; }
+        .json-bool { color: #ff5c77; font-weight: 700; }
+        .json-null { color: #94a3b8; font-style: italic; }
+        .json-children.collapsed { display: none; }
+
+        .media-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: auto;
+            padding: 16px;
+        }
+
+        .media-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .media-stage iframe {
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
+            border: none;
+            background: #ffffff;
+            border-radius: 6px;
         }
-        
-        .modal-content {
-            background: white;
-            width: 80%;
-            height: 80%;
-            border-radius: 10px;
-            padding: 20px;
-            position: relative;
-            overflow: auto;
+
+        .csv-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
         }
-        
-        .close-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            font-size: 1.5rem;
-            cursor: pointer;
-            background: none;
-            color: var(--dark);
+
+        .csv-table th, .csv-table td {
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            text-align: left;
         }
-        
-        pre {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 5px;
+
+        .csv-table th {
+            background: var(--blue-soft);
+            color: var(--blue-primary);
+            position: sticky;
+            top: 0;
+        }
+
+        .md-preview {
+            line-height: 1.65;
+            max-width: 980px;
+        }
+
+        .md-preview h1, .md-preview h2, .md-preview h3 {
+            margin: 14px 0 8px;
+            color: var(--blue-primary);
+        }
+
+        body.dark-mode .md-preview h1,
+        body.dark-mode .md-preview h2,
+        body.dark-mode .md-preview h3 {
+            color: #6ea4ff;
+        }
+
+        .md-preview hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 14px 0;
+        }
+
+        .md-preview img.md-rendered-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin: 10px 0;
+            display: block;
+        }
+
+        .md-preview pre {
+            background: #090d16;
+            color: #eef4ff;
+            padding: 12px;
+            border-radius: 6px;
             overflow-x: auto;
-            margin-top: 15px;
+            margin: 10px 0;
+        }
+
+        .md-preview code {
+            background: var(--blue-soft);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+
+        .panel-card {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .panel-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--blue-primary);
+        }
+
+        body.dark-mode .panel-card h3 {
+            color: #7ab0ff;
+        }
+
+        .commit-item {
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--red-primary);
+            background: var(--bg-main);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cron-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .status-toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: var(--blue-primary);
+            color: var(--white);
+            border-left: 4px solid var(--red-primary);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity 0.22s, transform 0.22s;
+            z-index: 4000;
+        }
+
+        .status-toast.show {
+            opacity: 1;
+            transform: translateY(0);
         }
     </style>
 </head>
 <body>
+    <svg class="bg-branches" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="branch-blue" stroke-width="6" d="M-20,910 C60,720 110,560 155,380 C185,260 245,165 340,70" />
+        <path class="branch-blue" stroke-width="4" d="M115,540 C210,490 295,465 420,420" />
+        <path class="branch-red" stroke-width="3" d="M250,485 C305,415 350,360 415,305" />
+        <path class="branch-blue" stroke-width="3.5" d="M162,350 C105,275 75,205 45,115" />
+        <path class="branch-red" stroke-width="2.5" d="M215,245 C295,225 365,215 460,185" />
+        <circle class="node-red" cx="420" cy="420" r="5" />
+        <circle class="node-blue" cx="415" cy="305" r="4.5" />
+        <circle class="node-red" cx="460" cy="185" r="5" />
+
+        <path class="branch-blue" stroke-width="6" d="M1460,910 C1375,710 1320,545 1270,360 C1235,235 1170,145 1075,55" />
+        <path class="branch-red" stroke-width="4" d="M1325,535 C1215,495 1130,470 1005,435" />
+        <path class="branch-blue" stroke-width="3" d="M1185,488 C1120,420 1070,360 1010,295" />
+        <path class="branch-blue" stroke-width="3.5" d="M1265,345 C1325,270 1360,195 1395,105" />
+        <path class="branch-red" stroke-width="2.5" d="M1205,230 C1125,215 1055,205 965,175" />
+        <circle class="node-blue" cx="1005" cy="435" r="5" />
+        <circle class="node-red" cx="1010" cy="295" r="4.5" />
+        <circle class="node-blue" cx="965" cy="175" r="5" />
+
+        <path class="branch-red" stroke-width="2" d="M520,-10 C565,75 615,125 695,165" />
+        <path class="branch-blue" stroke-width="2" d="M910,-10 C860,75 805,125 735,160" />
+        <circle class="node-red" cx="695" cy="165" r="4" />
+        <circle class="node-blue" cx="735" cy="160" r="4" />
+    </svg>
+
     <header>
-        <h1>LinupWeb</h1>
-        <button id="clearBtn">Clear All Repos</button>
+        <div class="brand-wrap">
+            <svg class="brand-logo" viewBox="0 0 64 64" aria-label="LinupWeb Logo">
+                <rect x="2" y="2" width="60" height="60" rx="14" fill="#ffffff" stroke="#0050d8" stroke-width="3"/>
+                <path d="M22 50V16" stroke="#0050d8" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M22 36C22 28 38 28 38 20" fill="none" stroke="#d90429" stroke-width="4" stroke-linecap="round"/>
+                <path d="M22 42C22 36 44 37 44 31" fill="none" stroke="#0050d8" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="22" cy="16" r="5" fill="#0050d8"/>
+                <circle cx="38" cy="20" r="5" fill="#d90429"/>
+                <circle cx="44" cy="31" r="4.2" fill="#0050d8"/>
+                <circle cx="22" cy="50" r="4.5" fill="#d90429"/>
+            </svg>
+            <h1>LinupWeb</h1>
+        </div>
+
+        <div class="header-right-cluster">
+            <div id="topAnalyticsBar" class="analytics-strip" title="Click any metric for details">
+                <button type="button" id="statDbSize" class="analytics-chip" data-metric="db">DB: 0 B</button>
+                <button type="button" id="statQuota" class="analytics-chip" data-metric="quota">Quota: --</button>
+                <button type="button" id="statCounts" class="analytics-chip" data-metric="counts">0 Repos • 0 Files</button>
+                <button type="button" id="statCron" class="analytics-chip warn" data-metric="cron">0 Cronjobs</button>
+            </div>
+
+            <button id="archiveAllBtn" class="btn-outline" title="Archive all IndexedDB repositories into a downloadable .ZIP">Archive .ZIP</button>
+            <button id="clearBtn" class="btn-red">Clear All Repos</button>
+            <button id="themeToggleBtn" class="btn-outline" title="Toggle persistent Light / Dark theme">Light Mode</button>
+            <button id="openSettingsBtn" class="btn-outline icon-gear-btn" title="Settings & Google Drive Shared Archive Sync" aria-label="Settings">⚙</button>
+        </div>
     </header>
-    
+
     <div class="container">
         <section class="repo-section">
-            <h2>Add Repository</h2>
-            <div class="upload-area" id="dropZone">
+            <div class="section-head">
+                <h2>Repositories <span id="repoCountPill" class="accent-pill">0</span></h2>
+                <button id="toggleAddRepoBtn" class="btn-sm">+ Add Repo</button>
+            </div>
+
+            <div class="add-repo-compact" id="dropZone" title="Drop repo or archive .zip files here, or paste a GitHub/GitLab HTTPS URL">
                 <input type="file" id="repoUpload" accept=".zip" multiple style="display: none;">
-                <p>⬆️ Drag & drop .zip files here</p>
-                <button id="browseBtn">Browse Files</button>
+                <input type="url" id="repoUrlInput" placeholder="https://github.com/owner/repo or gitlab.com/...">
+                <button id="fetchUrlBtn" class="btn-sm">Fetch</button>
+                <button id="browseBtn" class="btn-sm btn-red">.ZIP</button>
             </div>
-            
-            <div class="repo-list">
-                <h2>Your Repositories</h2>
-                <div id="repoContainer"></div>
+
+            <div id="downloadProgressPanel" class="download-progress-panel" aria-live="polite">
+                <div class="progress-meta-row">
+                    <span id="downloadProgressLabel">Downloading repository...</span>
+                    <span id="downloadProgressPct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="downloadProgressBar" class="progress-fill"></div>
+                </div>
+                <div id="downloadProgressSub" class="progress-sub">Preparing batch queue...</div>
             </div>
+
+            <div class="filter-bar">
+                <select id="repoSortSelect" title="Sort repositories">
+                    <option value="modified-desc">Date Mod (New)</option>
+                    <option value="modified-asc">Date Mod (Old)</option>
+                    <option value="name-asc">A → Z</option>
+                    <option value="name-desc">Z → A</option>
+                    <option value="created-desc">Added (New)</option>
+                </select>
+                <input type="text" id="repoSearchInput" placeholder="Search repos...">
+                <select id="repoTagFilter" title="Filter repositories by tag">
+                    <option value="">All Tags</option>
+                </select>
+            </div>
+
+            <div class="repo-scroll" id="repoContainer"></div>
         </section>
-        
+
         <section class="file-section">
-            <h2>File Explorer</h2>
-            <div id="fileTree"></div>
+            <div class="section-head">
+                <h2>File Explorer <span id="activeRepoBadge" class="accent-pill">No Repo Selected</span></h2>
+                <div class="explorer-btn-group">
+                    <button id="openCronBtn" class="btn-sm btn-outline" title="Manage JS fetch cronjobs & tasks for active repo">Cronjobs</button>
+                    <button id="updateRepoBtn" class="btn-sm" title="Pull latest changes if added from remote GitHub/GitLab">Update Repo</button>
+                    <button id="openGitInfoBtn" class="btn-sm btn-red" title="View git metadata, commits & previous versions">Git Info</button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select id="fileSortSelect" title="Sort files and folders">
+                    <option value="folders-asc">Folders + A→Z</option>
+                    <option value="name-asc">Name (A → Z)</option>
+                    <option value="name-desc">Name (Z → A)</option>
+                    <option value="modified-desc">Date Mod (New)</option>
+                    <option value="modified-asc">Date Mod (Old)</option>
+                </select>
+                <input type="text" id="fileSearchInput" placeholder="Search files & folders by name, path, or tag...">
+                <select id="fileTagFilter" title="Filter files & folders by tag">
+                    <option value="">All Tags</option>
+                </select>
+            </div>
+
+            <div class="tree-scroll" id="fileTree"></div>
         </section>
     </div>
-    
-    <div class="modal" id="previewModal">
+
+    <div id="contextMenu" class="context-menu" role="menu"></div>
+
+    <!-- METRIC DETAIL POPUP MODAL -->
+    <div class="modal" id="metricInfoModal" role="dialog" aria-modal="true">
         <div class="modal-content">
-            <button class="close-btn" id="closeModal">&times;</button>
-            <h2 id="fileName"></h2>
-            <pre id="fileContent"></pre>
+            <div class="viewer-topbar">
+                <div class="viewer-title-group">
+                    <span class="accent-pill">TELEMETRY & METRIC DETAILS</span>
+                    <h2 id="metricModalTitle">Metric Details</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="closeMetricModal" class="btn-sm btn-red">Close</button>
+                </div>
+            </div>
+            <div class="viewer-body" id="metricModalBody"></div>
         </div>
     </div>
 
-    <!-- Third-party unzip library -->
+    <!-- FULLSCREEN UNIVERSAL FILE VIEWER MODAL -->
+    <div class="modal" id="previewModal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="viewer-topbar">
+                <div class="viewer-title-group">
+                    <span id="viewerTypeBadge" class="accent-pill">READ-ONLY</span>
+                    <h2 id="fileName"></h2>
+                </div>
+                <div class="header-actions">
+                    <button id="toggleViewerModeBtn" class="btn-sm btn-outline" style="display:none;">Toggle View</button>
+                    <button id="downloadFileBtn" class="btn-sm">Download</button>
+                    <button id="closeModal" class="btn-sm btn-red">Close Fullscreen</button>
+                </div>
+            </div>
+            <div class="viewer-body" id="viewerBody"></div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN GIT INFO & PREVIOUS VERSIONS MODAL -->
+    <div class="modal" id="gitInfoModal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="viewer-topbar">
+                <div class="viewer-title-group">
+                    <span class="accent-pill">GIT HISTORY & VERSIONS</span>
+                    <h2 id="gitModalTitle">Repository Git Info</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="createSnapshotBtn" class="btn-sm">Commit Snapshot Now</button>
+                    <button id="closeGitModal" class="btn-sm btn-red">Close</button>
+                </div>
+            </div>
+            <div class="viewer-body" id="gitModalBody"></div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN JS FETCH CRONJOBS & ACTIONS MODAL -->
+    <div class="modal" id="cronModal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="viewer-topbar">
+                <div class="viewer-title-group">
+                    <span class="accent-pill">FETCH CRONJOBS & TASKS</span>
+                    <h2 id="cronModalTitle">Repository Cronjobs</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="closeCronModal" class="btn-sm btn-red">Close</button>
+                </div>
+            </div>
+            <div class="viewer-body" id="cronModalBody">
+                <div class="panel-card">
+                    <h3>Add JS Fetch Cronjob & Action Task</h3>
+                    <div class="cron-form-grid">
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Job Name</label>
+                            <input type="text" id="cronNameInput" style="width:100%;" placeholder="e.g. Sync Config & Build App">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Fetch URL (HTTPS)</label>
+                            <input type="url" id="cronUrlInput" style="width:100%;" placeholder="https://api.github.com/repos/... or data URL">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Interval (Seconds)</label>
+                            <input type="number" id="cronIntervalInput" style="width:100%;" min="5" value="60">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Action Task on Fetch</label>
+                            <select id="cronActionSelect" style="width:100%;">
+                                <option value="save_file">Save Fetched Payload to Repo</option>
+                                <option value="build_webapp">Build Web App (dist/index.html)</option>
+                                <option value="run_wasm">Execute WASM / WAT Task</option>
+                                <option value="custom_js">Run Custom JS Action Script</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label style="display:block;font-size:11.5px;margin-bottom:4px;">Target Path / Action Config / Custom JS (receives <code>fetchedText, fetchedJson, repoFiles, repo</code>)</label>
+                        <textarea id="cronScriptInput" rows="3" style="width:100%;font-family:Consolas,monospace;" placeholder="cron-output.json  OR  // e.g. return { builtHtml: '<h1>Built</h1>' }"></textarea>
+                    </div>
+                    <button id="addCronJobBtn" class="btn-sm">Add & Start Cronjob</button>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Scheduled Cronjobs</h3>
+                    <div id="cronJobsList"></div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Execution Log</h3>
+                    <pre id="cronLogsPre" class="code-view" style="max-height:220px;">No cron executions yet.</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS & GOOGLE DRIVE SHARED ARCHIVE MODAL -->
+    <div class="modal" id="settingsModal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="viewer-topbar">
+                <div class="viewer-title-group">
+                    <span class="accent-pill">SETTINGS & GOOGLE DRIVE SYNC</span>
+                    <h2>LinupWeb Settings</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="saveDriveSettingsBtn" class="btn-sm">Save & Start Auto-Sync</button>
+                    <button id="closeSettingsModal" class="btn-sm btn-red">Close</button>
+                </div>
+            </div>
+            <div class="viewer-body">
+                <div class="panel-card">
+                    <h3>Google Drive Shared Archive Configuration</h3>
+                    <div class="cron-form-grid">
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Google OAuth Access Token (Drive Scope)</label>
+                            <input type="password" id="gdriveTokenInput" style="width:100%;" placeholder="ya29.... (drive.file / drive.readonly)">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Shared Archive File (Google Drive Dropdown)</label>
+                            <div style="display:flex;gap:6px;">
+                                <select id="gdriveArchiveDropdown" style="flex:1;">
+                                    <option value="">-- Select or Refresh Drive Archives --</option>
+                                </select>
+                                <button type="button" id="refreshDriveFilesBtn" class="btn-sm btn-outline">List Files</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Or Direct Google Drive File ID / Share URL</label>
+                            <input type="text" id="gdriveFileIdInput" style="width:100%;" placeholder="Drive File ID or https://drive.google.com/file/d/ID/view">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;margin-bottom:4px;">Update Check Interval (Seconds)</label>
+                            <input type="number" id="gdrivePollSecInput" style="width:100%;" min="10" value="60">
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px;">
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+                            <input type="checkbox" id="gdriveAutoSyncCheckbox" checked>
+                            Automatically check for updates and sync all entries into LinupWeb
+                        </label>
+                        <button type="button" id="uploadDriveArchiveBtn" class="btn-sm">Upload Current Archive to Drive</button>
+                        <button type="button" id="pullDriveArchiveBtn" class="btn-sm btn-red">Check & Sync From Drive Now</button>
+                    </div>
+                    <div id="gdriveSyncStatus" class="repo-sub" style="margin-top:10px;font-size:12px;">Status: Idle</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statusToast" class="status-toast"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.min.js"></script>
-    
+
     <script>
-        // Database setup
         const DB_NAME = 'GitRepoExplorer';
-        const DB_VERSION = 1;
+        const DB_VERSION = 3;
         const REPO_STORE = 'repositories';
         const FILE_STORE = 'files';
+        const SNAPSHOT_STORE = 'snapshots';
         let db;
 
-        // Initialize database
+        let activeRepoId = null;
+        let currentRepoFiles = [];
+        const expandedFoldersByRepo = new Map();
+        const FOLDER_TAGS_KEY = 'linupweb_folder_tags_v1';
+        const CRON_STORAGE_KEY = 'linupweb_cronjobs_v1';
+        const DRIVE_SETTINGS_KEY = 'linupweb_gdrive_sync_v1';
+        const activeCronTimers = new Map();
+        let driveSyncTimer = null;
+        let lastKnownDriveModifiedTime = null;
+
+        let latestTelemetrySnapshot = {
+            dbBytes: 0,
+            repoCount: 0,
+            fileCount: 0,
+            enabledCronCount: 0,
+            totalCronCount: 0,
+            quotaUsageBytes: null,
+            quotaTotalBytes: null,
+            quotaPct: null
+        };
+
+        const loadFolderTagsMap = () => {
+            try { return JSON.parse(localStorage.getItem(FOLDER_TAGS_KEY) || '{}'); }
+            catch { return {}; }
+        };
+
+        const saveFolderTagsMap = (map) => {
+            localStorage.setItem(FOLDER_TAGS_KEY, JSON.stringify(map));
+        };
+
+        const getFolderTags = (repoId, folderPath) => {
+            const map = loadFolderTagsMap();
+            return (map[String(repoId)] && map[String(repoId)][folderPath]) || [];
+        };
+
+        const setFolderTags = (repoId, folderPath, tags) => {
+            const map = loadFolderTagsMap();
+            if (!map[String(repoId)]) map[String(repoId)] = {};
+            if (tags.length === 0) delete map[String(repoId)][folderPath];
+            else map[String(repoId)][folderPath] = tags;
+            saveFolderTagsMap(map);
+        };
+
+        const getExpandedSet = (repoId) => {
+            if (!expandedFoldersByRepo.has(repoId)) {
+                expandedFoldersByRepo.set(repoId, new Set());
+            }
+            return expandedFoldersByRepo.get(repoId);
+        };
+
+        const loadCronJobs = () => {
+            try { return JSON.parse(localStorage.getItem(CRON_STORAGE_KEY) || '[]'); }
+            catch { return []; }
+        };
+
+        const saveCronJobs = (jobs) => {
+            localStorage.setItem(CRON_STORAGE_KEY, JSON.stringify(jobs));
+            refreshAnalyticsBar();
+        };
+
+        const loadDriveSettings = () => {
+            try {
+                return Object.assign({
+                    accessToken: '',
+                    fileId: '',
+                    fileName: '',
+                    pollSec: 60,
+                    autoSync: true
+                }, JSON.parse(localStorage.getItem(DRIVE_SETTINGS_KEY) || '{}'));
+            } catch {
+                return { accessToken: '', fileId: '', fileName: '', pollSec: 60, autoSync: true };
+            }
+        };
+
+        const saveDriveSettings = (cfg) => {
+            localStorage.setItem(DRIVE_SETTINGS_KEY, JSON.stringify(cfg));
+        };
+
         const initDB = () => {
             return new Promise((resolve, reject) => {
                 const request = indexedDB.open(DB_NAME, DB_VERSION);
                 request.onupgradeneeded = (event) => {
-                    db = event.target.result;
-                    if (!db.objectStoreNames.contains(REPO_STORE)) {
-                        db.createObjectStore(REPO_STORE, { keyPath: 'id', autoIncrement: true });
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains(REPO_STORE)) {
+                        database.createObjectStore(REPO_STORE, { keyPath: 'id', autoIncrement: true });
                     }
-                    if (!db.objectStoreNames.contains(FILE_STORE)) {
-                        const store = db.createObjectStore(FILE_STORE, { keyPath: 'id', autoIncrement: true });
+                    if (!database.objectStoreNames.contains(FILE_STORE)) {
+                        const store = database.createObjectStore(FILE_STORE, { keyPath: 'id', autoIncrement: true });
                         store.createIndex('repoId', 'repoId', { unique: false });
                         store.createIndex('path', 'path', { unique: false });
+                    }
+                    if (!database.objectStoreNames.contains(SNAPSHOT_STORE)) {
+                        const snapStore = database.createObjectStore(SNAPSHOT_STORE, { keyPath: 'id', autoIncrement: true });
+                        snapStore.createIndex('repoId', 'repoId', { unique: false });
                     }
                 };
                 request.onsuccess = (event) => {
@@ -252,222 +1346,2179 @@
             });
         };
 
-        // UI Elements
-        const dropZone = document.getElementById('dropZone');
-        const repoUpload = document.getElementById('repoUpload');
-        const browseBtn = document.getElementById('browseBtn');
-        const repoContainer = document.getElementById('repoContainer');
-        const fileTree = document.getElementById('fileTree');
-        const previewModal = document.getElementById('previewModal');
-        const closeModal = document.getElementById('closeModal');
-        const fileNameEl = document.getElementById('fileName');
-        const fileContentEl = document.getElementById('fileContent');
-        const clearBtn = document.getElementById('clearBtn');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const applyStoredTheme = () => {
+            const isDark = localStorage.getItem('linupweb_dark_mode') === 'true';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeToggleBtn.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+        };
 
-        // Event Listeners
-        browseBtn.addEventListener('click', () => repoUpload.click());
-        repoUpload.addEventListener('change', handleFileUpload);
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.style.borderColor = "var(--secondary)";
+        themeToggleBtn.addEventListener('click', () => {
+            const nextDark = !document.body.classList.contains('dark-mode');
+            localStorage.setItem('linupweb_dark_mode', String(nextDark));
+            applyStoredTheme();
         });
-        dropZone.addEventListener('dragleave', () => {
-            dropZone.style.borderColor = '#ccc';
-        });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            handleFiles(e.dataTransfer.files);
-        });
-        closeModal.addEventListener('click', () => previewModal.style.display = 'none');
-        clearBtn.addEventListener('click', clearAllRepos);
 
-        // File handling
-        async function handleFileUpload(e) {
-            handleFiles(e.target.files);
-        }
+        const showToast = (msg) => {
+            const el = document.getElementById('statusToast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => el.classList.remove('show'), 3200);
+        };
 
-        async function handleFiles(files) {
-            for (const file of files) {
-                if (file.name.endsWith('.zip')) {
-                    await processZip(file);
-                }
-            }
-            loadRepos();
-        }
+        const formatBytes = (bytes) => {
+            const n = Number(bytes) || 0;
+            if (n < 1024) return `${n} B`;
+            if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+            if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+            return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+        };
 
-        // Zip processing with fflate
-        async function processZip(file) {
+        async function getAllStoredFiles() {
             return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                    const zipData = new Uint8Array(e.target.result);
-                    const unzipped = fflate.unzipSync(zipData);
-                    
-                    // Save repo metadata
-                    const repoId = await saveRepo(file.name);
-                    
-                    // Process files
-                    for (const [relativePath, fileData] of Object.entries(unzipped)) {
-                        if (fileData) {
-                            await saveFile(repoId, relativePath, fileData);
+                const tx = db.transaction([FILE_STORE], 'readonly');
+                const req = tx.objectStore(FILE_STORE).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+            });
+        }
+
+        async function getAllSnapshots() {
+            return new Promise((resolve) => {
+                const tx = db.transaction([SNAPSHOT_STORE], 'readonly');
+                const req = tx.objectStore(SNAPSHOT_STORE).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+            });
+        }
+
+        async function refreshAnalyticsBar() {
+            if (!db) return;
+            const repos = await getAllRepos();
+            const allFiles = await getAllStoredFiles();
+
+            let dbBytes = 0;
+            allFiles.forEach((f) => {
+                if (!f.data) return;
+                if (typeof f.data === 'string') dbBytes += f.data.length * 2;
+                else if (f.data.byteLength) dbBytes += f.data.byteLength;
+                else if (f.data.length) dbBytes += f.data.length;
+            });
+
+            const jobs = loadCronJobs();
+            const enabledJobs = jobs.filter((j) => j.enabled).length;
+
+            latestTelemetrySnapshot.dbBytes = dbBytes;
+            latestTelemetrySnapshot.repoCount = repos.length;
+            latestTelemetrySnapshot.fileCount = allFiles.length;
+            latestTelemetrySnapshot.enabledCronCount = enabledJobs;
+            latestTelemetrySnapshot.totalCronCount = jobs.length;
+
+            document.getElementById('statDbSize').textContent = `DB Used: ${formatBytes(dbBytes)}`;
+            document.getElementById('statCounts').textContent = `${repos.length} Repos • ${allFiles.length} Files`;
+            document.getElementById('statCron').textContent = `${enabledJobs}/${jobs.length} Cronjobs`;
+
+            const quotaEl = document.getElementById('statQuota');
+            if (navigator.storage && navigator.storage.estimate) {
+                try {
+                    const est = await navigator.storage.estimate();
+                    const u = est.usage || 0;
+                    const q = est.quota || 0;
+                    latestTelemetrySnapshot.quotaUsageBytes = u;
+                    latestTelemetrySnapshot.quotaTotalBytes = q || null;
+                    latestTelemetrySnapshot.quotaPct = q ? (((u / q) * 100).toFixed(2)) : null;
+
+                    const usage = formatBytes(u);
+                    const quota = q ? formatBytes(q) : 'N/A';
+                    const pct = latestTelemetrySnapshot.quotaPct;
+                    quotaEl.textContent = pct !== null ? `Quota: ${usage} / ${quota} (${pct}%)` : `Est: ${usage}`;
+                } catch {
+                    quotaEl.textContent = 'Quota: Unavailable';
+                }
+            } else {
+                quotaEl.textContent = 'Quota: Browser API N/A';
+            }
+        }
+
+        const escapeHtml = (str) =>
+            String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        function openMetricDetailModal(metricKey) {
+            const modal = document.getElementById('metricInfoModal');
+            const titleEl = document.getElementById('metricModalTitle');
+            const bodyEl = document.getElementById('metricModalBody');
+            const s = latestTelemetrySnapshot;
+
+            const details = {
+                db: {
+                    title: 'DB Used — LinupWeb File Payload Footprint',
+                    summary: 'Estimated size of file payloads stored inside the GitRepoExplorer IndexedDB file store.',
+                    rows: [
+                        ['Measured File Bytes', `${formatBytes(s.dbBytes)} (${s.dbBytes.toLocaleString()} bytes)`],
+                        ['Scope', 'LinupWeb file records in IndexedDB (excludes browser metadata/overhead)'],
+                        ['Tip', 'Use "Archive .ZIP" to back up all repositories or "Clear All Repos" to free space.']
+                    ]
+                },
+                quota: {
+                    title: 'Quota — Browser Storage Used / Quota (%)',
+                    summary: 'Reported by navigator.storage.estimate() for the entire current origin—not just LinupWeb alone.',
+                    rows: [
+                        ['Origin Storage Used', s.quotaUsageBytes !== null ? `${formatBytes(s.quotaUsageBytes)} (${s.quotaUsageBytes.toLocaleString()} bytes)` : 'Unavailable'],
+                        ['Origin Quota Limit', s.quotaTotalBytes ? `${formatBytes(s.quotaTotalBytes)} (${s.quotaTotalBytes.toLocaleString()} bytes)` : 'Dynamic / Browser-managed'],
+                        ['Quota Utilization', s.quotaPct !== null ? `${s.quotaPct}% of current origin quota` : 'N/A'],
+                        ['Why it can look larger than DB Used', 'Other sites or apps sharing the same origin, Service Worker/Cache API entries, or IndexedDB internal structures also count toward origin storage.']
+                    ]
+                },
+                counts: {
+                    title: 'Repos • Files — Indexed Inventory',
+                    summary: 'Total count of repositories registered in LinupWeb and total individual file blobs stored across them.',
+                    rows: [
+                        ['Repositories Stored', `${s.repoCount}`],
+                        ['Total File Entries', `${s.fileCount}`],
+                        ['Active Repository', activeRepoId ? `${document.getElementById('activeRepoBadge').textContent} (${currentRepoFiles.length} files)` : 'None selected']
+                    ]
+                },
+                cron: {
+                    title: 'Cronjobs — Scheduled Fetch & Action Tasks',
+                    summary: 'Shows how many configured fetch cronjobs are currently active vs. total configured across repositories.',
+                    rows: [
+                        ['Active Cronjobs', `${s.enabledCronCount}`],
+                        ['Total Configured Cronjobs', `${s.totalCronCount}`],
+                        ['Supported Actions', 'Save Fetched Payload, Build Web App (dist/index.html), Execute WASM Task, or Custom JS Script']
+                    ]
+                }
+            };
+
+            const chosen = details[metricKey] || details.quota;
+            titleEl.textContent = chosen.title;
+            bodyEl.innerHTML = `
+                <div class="panel-card">
+                    <h3>Explanation</h3>
+                    <p style="font-size:13.5px;line-height:1.6;">${escapeHtml(chosen.summary)}</p>
+                </div>
+                <div class="panel-card">
+                    <h3>Breakdown</h3>
+                    <table class="csv-table">
+                        <thead><tr><th>Property</th><th>Value / Details</th></tr></thead>
+                        <tbody>
+                            ${chosen.rows.map(([k, v]) => `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${escapeHtml(v)}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            modal.classList.add('open');
+        }
+
+        document.querySelectorAll('#topAnalyticsBar .analytics-chip').forEach((btn) => {
+            btn.addEventListener('click', () => openMetricDetailModal(btn.dataset.metric));
+        });
+        document.getElementById('closeMetricModal').addEventListener('click', () => {
+            document.getElementById('metricInfoModal').classList.remove('open');
+        });
+
+        const progressPanel = document.getElementById('downloadProgressPanel');
+        const progressLabel = document.getElementById('downloadProgressLabel');
+        const progressPct = document.getElementById('downloadProgressPct');
+        const progressBar = document.getElementById('downloadProgressBar');
+        const progressSub = document.getElementById('downloadProgressSub');
+
+        function setDownloadProgress(completed, total, currentPath = '', labelText = 'Downloading repository...') {
+            progressPanel.classList.add('active');
+            const safeTotal = Math.max(1, total);
+            const pct = Math.min(100, Math.round((completed / safeTotal) * 100));
+            progressLabel.textContent = labelText;
+            progressPct.textContent = `${pct}% (${completed}/${total})`;
+            progressBar.style.width = `${pct}%`;
+            progressSub.textContent = currentPath ? `Current: ${currentPath}` : 'Processing batch...';
+        }
+
+        function hideDownloadProgressAfterDelay() {
+            setTimeout(() => {
+                progressPanel.classList.remove('active');
+                progressBar.style.width = '0%';
+            }, 1400);
+        }
+
+        const yieldToEventLoop = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+        const toUint8Array = (data) => {
+            if (data instanceof Uint8Array) return data;
+            if (data instanceof ArrayBuffer) return new Uint8Array(data);
+            if (typeof data === 'string') return new TextEncoder().encode(data);
+            return new Uint8Array(Object.values(data || {}));
+        };
+
+        const sanitizeZipSegment = (name) =>
+            String(name || 'repo').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'repo';
+
+        async function buildFullArchiveZipBytes() {
+            const repos = await getAllRepos();
+            const allFiles = await getAllStoredFiles();
+            const allSnaps = await getAllSnapshots();
+            const folderTags = loadFolderTagsMap();
+            const cronJobs = loadCronJobs();
+
+            const entries = {};
+            const manifest = {
+                format: 'linupweb-full-archive-v1',
+                exportedAt: new Date().toISOString(),
+                folderTags,
+                cronJobs,
+                repos: []
+            };
+
+            repos.forEach((repo, idx) => {
+                const folderName = `${idx + 1}_${sanitizeZipSegment(repo.name)}_${repo.id}`;
+                const repoFiles = allFiles.filter((f) => f.repoId === repo.id);
+                const repoSnaps = allSnaps.filter((s) => s.repoId === repo.id).map((s) => ({
+                    id: s.id,
+                    repoId: s.repoId,
+                    message: s.message,
+                    createdAt: s.createdAt,
+                    fileCount: s.fileCount
+                }));
+
+                manifest.repos.push({
+                    archiveFolder: folderName,
+                    originalId: repo.id,
+                    name: repo.name,
+                    source: repo.source || 'ZIP',
+                    url: repo.url || '',
+                    branch: repo.branch || '',
+                    remoteCommits: repo.remoteCommits || [],
+                    tags: repo.tags || [],
+                    timestamp: repo.timestamp || new Date().toISOString(),
+                    updatedAt: repo.updatedAt || repo.timestamp || new Date().toISOString(),
+                    filesMeta: repoFiles.map((f) => ({
+                        path: f.path,
+                        tags: f.tags || [],
+                        updatedAt: f.updatedAt || repo.updatedAt || new Date().toISOString()
+                    })),
+                    snapshots: repoSnaps
+                });
+
+                repoFiles.forEach((f) => {
+                    entries[`${folderName}/files/${f.path}`] = toUint8Array(f.data);
+                });
+            });
+
+            entries['linupweb-manifest.json'] = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
+            return fflate.zipSync(entries);
+        }
+
+        async function archiveAllReposToZip() {
+            const zipBytes = await buildFullArchiveZipBytes();
+            const blob = new Blob([zipBytes], { type: 'application/zip' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const stamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `linupweb-archive-${stamp}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Archived all repositories to .ZIP.');
+        }
+
+        async function importArchiveZipBytes(zipBytes, fallbackName = 'Archive', replaceExisting = false) {
+            const unzipped = fflate.unzipSync(zipBytes);
+
+            if (unzipped['linupweb-manifest.json']) {
+                const manifestText = new TextDecoder().decode(unzipped['linupweb-manifest.json']);
+                const manifest = JSON.parse(manifestText);
+
+                if (replaceExisting) {
+                    await clearAllStoresQuietly();
+                }
+
+                if (manifest.folderTags) {
+                    const mergedTags = replaceExisting ? {} : loadFolderTagsMap();
+                    for (const [oldRepoId, tagObj] of Object.entries(manifest.folderTags)) {
+                        const matchingRepo = (manifest.repos || []).find((r) => String(r.originalId) === String(oldRepoId));
+                        if (matchingRepo) {
+                            mergedTags[String(matchingRepo.originalId)] = tagObj;
                         }
                     }
+                    if (replaceExisting) saveFolderTagsMap(mergedTags);
+                }
+
+                if (Array.isArray(manifest.cronJobs)) {
+                    const existingCrons = replaceExisting ? [] : loadCronJobs();
+                    const combinedCrons = [...existingCrons, ...manifest.cronJobs];
+                    saveCronJobs(combinedCrons);
+                    combinedCrons.forEach((job) => { if (job.enabled) startCronTimer(job); });
+                }
+
+                let lastImported = null;
+                for (const rMeta of (manifest.repos || [])) {
+                    const newRepoId = await saveRepo({
+                        name: rMeta.name,
+                        source: rMeta.source || 'Archive',
+                        url: rMeta.url || '',
+                        branch: rMeta.branch || '',
+                        remoteCommits: rMeta.remoteCommits || [],
+                        tags: Array.from(new Set([...(rMeta.tags || []), 'archived'])),
+                        timestamp: rMeta.timestamp || new Date().toISOString(),
+                        updatedAt: rMeta.updatedAt || new Date().toISOString()
+                    });
+
+                    const metaByPath = new Map((rMeta.filesMeta || []).map((fm) => [fm.path, fm]));
+                    const prefix = `${rMeta.archiveFolder}/files/`;
+                    const batchEntries = [];
+
+                    for (const [entryPath, data] of Object.entries(unzipped)) {
+                        if (entryPath.startsWith(prefix) && !entryPath.endsWith('/')) {
+                            const relPath = entryPath.slice(prefix.length);
+                            const fMeta = metaByPath.get(relPath) || {};
+                            batchEntries.push({
+                                path: relPath,
+                                data,
+                                tags: fMeta.tags || [],
+                                updatedAt: fMeta.updatedAt || rMeta.updatedAt
+                            });
+                        }
+                    }
+
+                    for (let i = 0; i < batchEntries.length; i += 25) {
+                        await saveFilesBatch(newRepoId, batchEntries.slice(i, i + 25));
+                        await yieldToEventLoop();
+                    }
+
+                    await recordRepoSnapshot(newRepoId, `Archive import (${rMeta.name})`, batchEntries);
+                    lastImported = { id: newRepoId, name: rMeta.name };
+                }
+
+                return lastImported;
+            }
+
+            const cleanName = fallbackName.replace(/\.zip$/i, '');
+            const repoId = await saveRepo({
+                name: cleanName,
+                source: 'ZIP',
+                tags: ['zip'],
+                timestamp: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            });
+
+            const entries = Object.entries(unzipped)
+                .filter(([relativePath, fileData]) => !relativePath.endsWith('/') && fileData)
+                .map(([path, data]) => ({ path, data, tags: [], updatedAt: new Date().toISOString() }));
+
+            for (let i = 0; i < entries.length; i += 25) {
+                await saveFilesBatch(repoId, entries.slice(i, i + 25));
+                await yieldToEventLoop();
+            }
+
+            await recordRepoSnapshot(repoId, `ZIP archive import (${fallbackName})`, entries);
+            return { id: repoId, name: cleanName };
+        }
+
+        function parseRepoUrl(rawUrl) {
+            let urlObj;
+            try {
+                urlObj = new URL(rawUrl.trim());
+            } catch {
+                throw new Error('Enter a valid https:// repository URL.');
+            }
+            if (urlObj.protocol !== 'https:') {
+                throw new Error('Only https:// repository URLs are supported.');
+            }
+            const host = urlObj.hostname.toLowerCase();
+            const parts = urlObj.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/i, '').split('/').filter(Boolean);
+
+            if (host === 'github.com' || host === 'www.github.com') {
+                if (parts.length < 2) throw new Error('GitHub URL must include owner and repo (https://github.com/owner/repo).');
+                const branch = (parts[2] === 'tree' && parts[3]) ? parts.slice(3).join('/') : null;
+                return { provider: 'github', owner: parts[0], repo: parts[1], branch, url: rawUrl.trim() };
+            }
+
+            if (parts.length < 2) throw new Error('GitLab URL must include namespace and project.');
+            const treeIdx = parts.indexOf('-');
+            const projectParts = treeIdx > 0 ? parts.slice(0, treeIdx) : parts;
+            const branch = (treeIdx > 0 && parts[treeIdx + 1] === 'tree' && parts[treeIdx + 2])
+                ? parts.slice(treeIdx + 2).join('/')
+                : null;
+            return {
+                provider: 'gitlab',
+                origin: urlObj.origin,
+                projectPath: projectParts.join('/'),
+                repo: projectParts[projectParts.length - 1],
+                branch,
+                url: rawUrl.trim()
+            };
+        }
+
+        async function fetchRemoteRepositoryPayload(sourceMeta, statusPrefix = 'Downloading') {
+            const parsed = parseRepoUrl(sourceMeta.url);
+            const BATCH_SIZE = 4;
+            const MAX_FILES = 400;
+
+            if (parsed.provider === 'github') {
+                setDownloadProgress(0, 1, 'Fetching repository metadata...', `${statusPrefix} ${parsed.owner}/${parsed.repo}`);
+                const metaResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`);
+                if (!metaResp.ok) throw new Error(`GitHub API error (${metaResp.status}).`);
+                const meta = await metaResp.json();
+                const branch = parsed.branch || meta.default_branch || 'main';
+
+                let commits = [];
+                try {
+                    const cResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}/commits?sha=${encodeURIComponent(branch)}&per_page=15`);
+                    if (cResp.ok) {
+                        const cJson = await cResp.json();
+                        commits = (Array.isArray(cJson) ? cJson : []).map((c) => ({
+                            sha: (c.sha || '').slice(0, 8),
+                            message: c.commit?.message || 'Commit',
+                            author: c.commit?.author?.name || 'Unknown',
+                            date: c.commit?.author?.date || new Date().toISOString()
+                        }));
+                    }
+                } catch {}
+
+                const treeResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+                if (!treeResp.ok) throw new Error(`GitHub tree API error (${treeResp.status}).`);
+                const treeData = await treeResp.json();
+                const blobs = (treeData.tree || []).filter((item) => item.type === 'blob').slice(0, MAX_FILES);
+
+                const files = [];
+                let completed = 0;
+                setDownloadProgress(0, blobs.length || 1, 'Starting batch download...', `${statusPrefix} ${parsed.owner}/${parsed.repo}`);
+
+                for (let i = 0; i < blobs.length; i += BATCH_SIZE) {
+                    const batch = blobs.slice(i, i + BATCH_SIZE);
+                    const results = await Promise.all(batch.map(async (blob) => {
+                        const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}/${encodeURIComponent(branch)}/${blob.path.split('/').map(encodeURIComponent).join('/')}`;
+                        const fileResp = await fetch(rawUrl);
+                        if (!fileResp.ok) return null;
+                        const buf = await fileResp.arrayBuffer();
+                        return {
+                            path: blob.path,
+                            data: new Uint8Array(buf),
+                            updatedAt: meta.pushed_at || meta.updated_at || new Date().toISOString()
+                        };
+                    }));
+                    results.forEach((r) => { if (r) files.push(r); });
+                    completed = Math.min(blobs.length, i + batch.length);
+                    const lastName = batch[batch.length - 1]?.path || '';
+                    setDownloadProgress(completed, blobs.length, lastName, `${statusPrefix} ${parsed.owner}/${parsed.repo}`);
+                    await yieldToEventLoop();
+                }
+
+                return {
+                    name: `${parsed.owner}/${parsed.repo}`,
+                    source: 'GitHub',
+                    url: meta.html_url || sourceMeta.url,
+                    branch,
+                    updatedAt: meta.pushed_at || meta.updated_at || new Date().toISOString(),
+                    commits,
+                    files
+                };
+            }
+
+            setDownloadProgress(0, 1, 'Fetching GitLab project metadata...', `${statusPrefix} ${parsed.projectPath}`);
+            const encodedProject = encodeURIComponent(parsed.projectPath);
+            const metaResp = await fetch(`${parsed.origin}/api/v4/projects/${encodedProject}`);
+            if (!metaResp.ok) throw new Error(`GitLab API error (${metaResp.status}).`);
+            const meta = await metaResp.json();
+            const branch = parsed.branch || meta.default_branch || 'main';
+
+            let commits = [];
+            try {
+                const cResp = await fetch(`${parsed.origin}/api/v4/projects/${encodedProject}/repository/commits?ref_name=${encodeURIComponent(branch)}&per_page=15`);
+                if (cResp.ok) {
+                    const cJson = await cResp.json();
+                    commits = (Array.isArray(cJson) ? cJson : []).map((c) => ({
+                        sha: (c.id || '').slice(0, 8),
+                        message: c.title || c.message || 'Commit',
+                        author: c.author_name || 'Unknown',
+                        date: c.created_at || new Date().toISOString()
+                    }));
+                }
+            } catch {}
+
+            const treeResp = await fetch(`${parsed.origin}/api/v4/projects/${encodedProject}/repository/tree?recursive=true&per_page=100&ref=${encodeURIComponent(branch)}`);
+            if (!treeResp.ok) throw new Error(`GitLab tree API error (${treeResp.status}).`);
+            const treeItems = await treeResp.json();
+            const blobs = (Array.isArray(treeItems) ? treeItems : []).filter((item) => item.type === 'blob').slice(0, MAX_FILES);
+
+            const files = [];
+            let completed = 0;
+            setDownloadProgress(0, blobs.length || 1, 'Starting batch download...', `${statusPrefix} ${parsed.projectPath}`);
+
+            for (let i = 0; i < blobs.length; i += BATCH_SIZE) {
+                const batch = blobs.slice(i, i + BATCH_SIZE);
+                const results = await Promise.all(batch.map(async (blob) => {
+                    const fileApi = `${parsed.origin}/api/v4/projects/${encodedProject}/repository/files/${encodeURIComponent(blob.path)}/raw?ref=${encodeURIComponent(branch)}`;
+                    const fileResp = await fetch(fileApi);
+                    if (!fileResp.ok) return null;
+                    const buf = await fileResp.arrayBuffer();
+                    return {
+                        path: blob.path,
+                        data: new Uint8Array(buf),
+                        updatedAt: meta.last_activity_at || new Date().toISOString()
+                    };
+                }));
+                results.forEach((r) => { if (r) files.push(r); });
+                completed = Math.min(blobs.length, i + batch.length);
+                const lastName = batch[batch.length - 1]?.path || '';
+                setDownloadProgress(completed, blobs.length, lastName, `${statusPrefix} ${parsed.projectPath}`);
+                await yieldToEventLoop();
+            }
+
+            return {
+                name: parsed.projectPath,
+                source: 'GitLab',
+                url: meta.web_url || sourceMeta.url,
+                branch,
+                updatedAt: meta.last_activity_at || new Date().toISOString(),
+                commits,
+                files
+            };
+        }
+
+        // Lightweight snapshot metadata (avoids cloning every entire raw file blob into a huge array)
+        async function recordRepoSnapshot(repoId, message, filesList) {
+            const manifest = (filesList || []).map((f) => ({
+                path: f.path,
+                tags: f.tags || [],
+                updatedAt: f.updatedAt || new Date().toISOString(),
+                size: toUint8Array(f.data).byteLength
+            }));
+            return new Promise((resolve) => {
+                const tx = db.transaction([SNAPSHOT_STORE], 'readwrite');
+                tx.objectStore(SNAPSHOT_STORE).add({
+                    repoId,
+                    message,
+                    createdAt: new Date().toISOString(),
+                    fileCount: manifest.length,
+                    manifest
+                });
+                tx.oncomplete = resolve;
+            });
+        }
+
+        async function getSnapshotsForRepo(repoId) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([SNAPSHOT_STORE], 'readonly');
+                const idx = tx.objectStore(SNAPSHOT_STORE).index('repoId');
+                const req = idx.getAll(repoId);
+                req.onsuccess = () => resolve((req.result || []).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+            });
+        }
+
+        async function writeFilesInBatches(repoId, filesList, labelPrefix) {
+            const DB_BATCH_SIZE = 20;
+            const total = filesList.length;
+            for (let i = 0; i < total; i += DB_BATCH_SIZE) {
+                const chunk = filesList.slice(i, i + DB_BATCH_SIZE);
+                const done = Math.min(total, i + chunk.length);
+                setDownloadProgress(done, total || 1, `Writing batch (${done}/${total}) to IndexedDB...`, labelPrefix);
+                await saveFilesBatch(repoId, chunk);
+                await yieldToEventLoop();
+            }
+        }
+
+        async function importFromHttpsUrl() {
+            const input = document.getElementById('repoUrlInput');
+            const rawUrl = input.value.trim();
+            if (!rawUrl) {
+                showToast('Paste a GitHub or GitLab https:// URL first.');
+                return;
+            }
+            const fetchBtn = document.getElementById('fetchUrlBtn');
+            fetchBtn.disabled = true;
+            try {
+                const parsed = parseRepoUrl(rawUrl);
+                const imported = await fetchRemoteRepositoryPayload({ url: rawUrl }, 'Fetching');
+
+                setDownloadProgress(0, imported.files.length || 1, 'Creating repository entry...', `Saving ${imported.name}`);
+                await yieldToEventLoop();
+
+                const repoId = await saveRepo({
+                    name: imported.name,
+                    source: imported.source,
+                    url: imported.url,
+                    branch: imported.branch,
+                    remoteCommits: imported.commits || [],
+                    tags: [imported.source.toLowerCase()],
+                    timestamp: new Date().toISOString(),
+                    updatedAt: imported.updatedAt
+                });
+
+                await writeFilesInBatches(repoId, imported.files, `Saving ${imported.name}`);
+                await recordRepoSnapshot(repoId, `Initial import (${imported.source} @ ${imported.branch})`, imported.files);
+
+                setDownloadProgress(imported.files.length, imported.files.length || 1, 'Refreshing explorer...', `Completed ${imported.name}`);
+                input.value = '';
+                await loadRepos();
+                await selectRepo(repoId, imported.name);
+                await refreshAnalyticsBar();
+                showToast(`Imported ${imported.name} (${imported.files.length} files)!`);
+                hideDownloadProgressAfterDelay();
+            } catch (err) {
+                progressPanel.classList.remove('active');
+                showToast(err.message || 'Failed to import repository.');
+            } finally {
+                fetchBtn.disabled = false;
+            }
+        }
+
+        async function updateActiveRemoteRepo() {
+            if (!activeRepoId) {
+                showToast('Select a repository first.');
+                return;
+            }
+            const repos = await getAllRepos();
+            const repo = repos.find((r) => r.id === activeRepoId);
+            if (!repo || !repo.url || (repo.source !== 'GitHub' && repo.source !== 'GitLab')) {
+                showToast('This repository was not added from a remote GitHub/GitLab URL.');
+                return;
+            }
+            const btn = document.getElementById('updateRepoBtn');
+            btn.disabled = true;
+            try {
+                const latest = await fetchRemoteRepositoryPayload(repo, 'Updating');
+
+                setDownloadProgress(0, latest.files.length || 1, 'Clearing previous file records...', `Updating ${repo.name}`);
+                await yieldToEventLoop();
+
+                await new Promise((resolve) => {
+                    const tx = db.transaction([FILE_STORE], 'readwrite');
+                    const store = tx.objectStore(FILE_STORE);
+                    const idx = store.index('repoId');
+                    const cur = idx.openCursor(IDBKeyRange.only(repo.id));
+                    cur.onsuccess = (e) => {
+                        const c = e.target.result;
+                        if (c) { c.delete(); c.continue(); }
+                    };
+                    tx.oncomplete = resolve;
+                });
+
+                await writeFilesInBatches(repo.id, latest.files, `Updating ${repo.name}`);
+
+                repo.updatedAt = new Date().toISOString();
+                repo.branch = latest.branch || repo.branch;
+                repo.remoteCommits = latest.commits || repo.remoteCommits || [];
+                await updateRepoRecord(repo);
+                await recordRepoSnapshot(repo.id, `Remote sync from ${repo.source} (${latest.branch})`, latest.files);
+
+                setDownloadProgress(latest.files.length, latest.files.length || 1, 'Refreshing explorer...', `Updated ${repo.name}`);
+                await selectRepo(repo.id, repo.name);
+                await refreshAnalyticsBar();
+                showToast(`Updated ${repo.name} (${latest.files.length} files).`);
+                hideDownloadProgressAfterDelay();
+            } catch (err) {
+                progressPanel.classList.remove('active');
+                showToast(err.message || 'Failed to update remote repository.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        const dropZone = document.getElementById('dropZone');
+        const repoUpload = document.getElementById('repoUpload');
+
+        document.getElementById('toggleAddRepoBtn').addEventListener('click', () => {
+            dropZone.style.display = dropZone.style.display === 'none' ? 'flex' : 'none';
+        });
+        document.getElementById('browseBtn').addEventListener('click', () => repoUpload.click());
+        document.getElementById('fetchUrlBtn').addEventListener('click', importFromHttpsUrl);
+        document.getElementById('repoUrlInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') importFromHttpsUrl();
+        });
+        document.getElementById('updateRepoBtn').addEventListener('click', updateActiveRemoteRepo);
+        document.getElementById('archiveAllBtn').addEventListener('click', archiveAllReposToZip);
+
+        repoUpload.addEventListener('change', (e) => handleFiles(e.target.files));
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-active');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-active'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-active');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        async function handleFiles(files) {
+            let lastRepo = null;
+            for (const file of files) {
+                if (file.name.toLowerCase().endsWith('.zip')) {
+                    const buf = await file.arrayBuffer();
+                    lastRepo = await importArchiveZipBytes(new Uint8Array(buf), file.name, false);
+                }
+            }
+            repoUpload.value = '';
+            await loadRepos();
+            await refreshAnalyticsBar();
+            if (lastRepo) {
+                await selectRepo(lastRepo.id, lastRepo.name);
+                showToast(`Imported ${lastRepo.name}`);
+            }
+        }
+
+        function saveRepo(repoObj) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([REPO_STORE], 'readwrite');
+                const store = tx.objectStore(REPO_STORE);
+                const req = store.add(repoObj);
+                req.onsuccess = () => resolve(req.result);
+            });
+        }
+
+        function updateRepoRecord(repoObj) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([REPO_STORE], 'readwrite');
+                tx.objectStore(REPO_STORE).put(repoObj);
+                tx.oncomplete = resolve;
+            });
+        }
+
+        function deleteRepoById(repoId) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([REPO_STORE, FILE_STORE, SNAPSHOT_STORE], 'readwrite');
+                tx.objectStore(REPO_STORE).delete(repoId);
+
+                const fileIdx = tx.objectStore(FILE_STORE).index('repoId');
+                const fCur = fileIdx.openCursor(IDBKeyRange.only(repoId));
+                fCur.onsuccess = (e) => {
+                    const c = e.target.result;
+                    if (c) { c.delete(); c.continue(); }
+                };
+
+                const snapIdx = tx.objectStore(SNAPSHOT_STORE).index('repoId');
+                const sCur = snapIdx.openCursor(IDBKeyRange.only(repoId));
+                sCur.onsuccess = (e) => {
+                    const c = e.target.result;
+                    if (c) { c.delete(); c.continue(); }
+                };
+
+                tx.oncomplete = () => {
+                    expandedFoldersByRepo.delete(repoId);
                     resolve();
                 };
-                reader.readAsArrayBuffer(file);
             });
         }
 
-        // Database operations
-        function saveRepo(name) {
+        function saveFile(repoId, path, data, tags = [], updatedAt = new Date().toISOString()) {
             return new Promise((resolve) => {
-                const transaction = db.transaction([REPO_STORE], 'readwrite');
-                const store = transaction.objectStore(REPO_STORE);
-                const request = store.add({ name, timestamp: new Date() });
-                request.onsuccess = () => resolve(request.result);
+                const tx = db.transaction([FILE_STORE], 'readwrite');
+                tx.objectStore(FILE_STORE).add({ repoId, path, data, tags, updatedAt });
+                tx.oncomplete = resolve;
             });
         }
 
-        function saveFile(repoId, path, data) {
+        function saveFilesBatch(repoId, items) {
             return new Promise((resolve) => {
-                const transaction = db.transaction([FILE_STORE], 'readwrite');
-                const store = transaction.objectStore(FILE_STORE);
-                store.add({ repoId, path, data });
-                transaction.oncomplete = resolve;
+                const tx = db.transaction([FILE_STORE], 'readwrite');
+                const store = tx.objectStore(FILE_STORE);
+                const nowIso = new Date().toISOString();
+                for (const item of items) {
+                    store.add({
+                        repoId,
+                        path: item.path,
+                        data: item.data,
+                        tags: item.tags || [],
+                        updatedAt: item.updatedAt || nowIso
+                    });
+                }
+                tx.oncomplete = resolve;
             });
         }
 
-        function loadRepos() {
+        function updateFileRecord(fileObj) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([FILE_STORE], 'readwrite');
+                tx.objectStore(FILE_STORE).put(fileObj);
+                tx.oncomplete = resolve;
+            });
+        }
+
+        function getAllRepos() {
+            return new Promise((resolve) => {
+                const tx = db.transaction([REPO_STORE], 'readonly');
+                const req = tx.objectStore(REPO_STORE).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+            });
+        }
+
+        function getFilesForRepo(repoId) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([FILE_STORE], 'readonly');
+                const idx = tx.objectStore(FILE_STORE).index('repoId');
+                const req = idx.getAll(repoId);
+                req.onsuccess = () => resolve(req.result || []);
+            });
+        }
+
+        async function loadRepos() {
+            const allRepos = await getAllRepos();
+            document.getElementById('repoCountPill').textContent = String(allRepos.length);
+
+            const sortVal = document.getElementById('repoSortSelect').value;
+            const searchQ = document.getElementById('repoSearchInput').value.trim().toLowerCase();
+            const tagSelect = document.getElementById('repoTagFilter');
+            const selectedTag = tagSelect.value;
+
+            const tagSet = new Set();
+            allRepos.forEach((r) => (r.tags || []).forEach((t) => tagSet.add(t)));
+            tagSelect.innerHTML = '<option value="">All Tags</option>';
+            Array.from(tagSet).sort((a, b) => a.localeCompare(b)).forEach((t) => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = `#${t}`;
+                if (t === selectedTag) opt.selected = true;
+                tagSelect.appendChild(opt);
+            });
+
+            let filtered = allRepos.filter((r) => {
+                const tags = r.tags || [];
+                if (tagSelect.value && !tags.includes(tagSelect.value)) return false;
+                if (!searchQ) return true;
+                return `${r.name} ${r.source || ''} ${tags.join(' ')}`.toLowerCase().includes(searchQ);
+            });
+
+            filtered.sort((a, b) => {
+                if (sortVal === 'name-asc') return (a.name || '').localeCompare(b.name || '');
+                if (sortVal === 'name-desc') return (b.name || '').localeCompare(a.name || '');
+                const aMod = new Date(a.updatedAt || a.timestamp || 0).getTime();
+                const bMod = new Date(b.updatedAt || b.timestamp || 0).getTime();
+                if (sortVal === 'modified-desc') return bMod - aMod;
+                if (sortVal === 'modified-asc') return aMod - bMod;
+                return new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime();
+            });
+
+            const repoContainer = document.getElementById('repoContainer');
             repoContainer.innerHTML = '';
-            const transaction = db.transaction([REPO_STORE], 'readonly');
-            const store = transaction.objectStore(REPO_STORE);
-            const request = store.getAll();
-            
-            request.onsuccess = () => {
-                request.result.forEach(repo => {
-                    const repoEl = document.createElement('div');
-                    repoEl.className = 'repo-item';
-                    repoEl.innerHTML = `
-                        <span>${repo.name}</span>
-                        <button data-id="${repo.id}" class="view-repo">View</button>
-                    `;
-                    repoContainer.appendChild(repoEl);
-                });
-                
-                // Add event listeners to view buttons
-                document.querySelectorAll('.view-repo').forEach(btn => {
-                    btn.addEventListener('click', () => loadFileTree(parseInt(btn.dataset.id)));
-                });
-            };
-        }
 
-        function loadFileTree(repoId) {
-            fileTree.innerHTML = '';
-            const transaction = db.transaction([FILE_STORE], 'readonly');
-            const store = transaction.objectStore(FILE_STORE);
-            const index = store.index('repoId');
-            const request = index.getAll(repoId);
-            
-            request.onsuccess = () => {
-                const files = request.result;
-                const tree = buildFileTree(files);
-                renderTree(tree, fileTree);
-            };
-        }
+            if (filtered.length === 0) {
+                repoContainer.innerHTML = '<div style="padding:16px;color:var(--text-muted);font-size:13px;">No repositories match your filter.</div>';
+                return;
+            }
 
-        function buildFileTree(files) {
-            const root = {};
-            files.forEach(file => {
-                const pathParts = file.path.split('/');
-                let current = root;
-                
-                pathParts.forEach((part, index) => {
-                    if (!current[part]) {
-                        current[part] = {};
-                    }
-                    if (index === pathParts.length - 1) {
-                        current[part]._file = file;
-                    }
-                    current = current[part];
+            filtered.forEach((repo) => {
+                const el = document.createElement('div');
+                el.className = `repo-item ${repo.id === activeRepoId ? 'active-repo' : ''}`;
+                const modStr = new Date(repo.updatedAt || repo.timestamp).toLocaleDateString();
+                const tagsHtml = (repo.tags || []).map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+
+                el.innerHTML = `
+                    <div class="repo-info">
+                        <div class="repo-title-row">
+                            <span>${escapeHtml(repo.name)}</span>
+                            <span class="repo-source-badge">${escapeHtml(repo.source || 'ZIP')}</span>
+                        </div>
+                        <div class="repo-sub">Modified: ${escapeHtml(modStr)} • Right-click to rename, tag, or delete</div>
+                        ${tagsHtml ? `<div class="tag-chips">${tagsHtml}</div>` : ''}
+                    </div>
+                    <button type="button" class="btn-sm">Open</button>
+                `;
+
+                el.addEventListener('click', () => selectRepo(repo.id, repo.name));
+                el.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    openContextMenu(e.clientX, e.clientY, [
+                        {
+                            label: 'Rename Repository',
+                            action: async () => {
+                                const nextName = prompt('Rename repository:', repo.name);
+                                if (!nextName || !nextName.trim()) return;
+                                repo.name = nextName.trim();
+                                repo.updatedAt = new Date().toISOString();
+                                await updateRepoRecord(repo);
+                                if (activeRepoId === repo.id) {
+                                    document.getElementById('activeRepoBadge').textContent = repo.name;
+                                }
+                                await loadRepos();
+                                showToast('Repository renamed.');
+                            }
+                        },
+                        {
+                            label: 'Tag Repository',
+                            action: async () => {
+                                const raw = prompt(`Tags for "${repo.name}" (comma-separated):`, (repo.tags || []).join(', '));
+                                if (raw === null) return;
+                                repo.tags = Array.from(new Set(raw.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)));
+                                await updateRepoRecord(repo);
+                                await loadRepos();
+                                showToast('Repository tags updated.');
+                            }
+                        },
+                        {
+                            label: 'Delete Repository',
+                            danger: true,
+                            action: async () => {
+                                if (!confirm(`Delete repository "${repo.name}"?`)) return;
+                                await deleteRepoById(repo.id);
+                                if (activeRepoId === repo.id) {
+                                    activeRepoId = null;
+                                    currentRepoFiles = [];
+                                    document.getElementById('activeRepoBadge').textContent = 'No Repo Selected';
+                                    document.getElementById('fileTree').innerHTML = '';
+                                }
+                                await loadRepos();
+                                await refreshAnalyticsBar();
+                                showToast('Repository deleted.');
+                            }
+                        }
+                    ]);
                 });
+
+                repoContainer.appendChild(el);
             });
+        }
+
+        async function selectRepo(repoId, repoName) {
+            activeRepoId = repoId;
+            const repos = await getAllRepos();
+            const repo = repos.find((r) => r.id === repoId);
+            document.getElementById('activeRepoBadge').textContent = repoName || `Repo #${repoId}`;
+            document.getElementById('updateRepoBtn').disabled = !(repo && repo.url && (repo.source === 'GitHub' || repo.source === 'GitLab'));
+            currentRepoFiles = await getFilesForRepo(repoId);
+            await loadRepos();
+            renderExplorer();
+        }
+
+        const isEnvOrConfigFile = (name) => {
+            const low = name.toLowerCase();
+            if (low === '.env' || low.startsWith('.env.') || low.endsWith('.env')) return true;
+            if (['.config', '.toml', '.yaml', '.yml', '.ini', '.conf', '.properties', '.cfg', '.json'].some((ext) => low.endsWith(ext))) {
+                return true;
+            }
+            return low.includes('.config.') || low === 'config' || low === 'dockerfile' || low === 'makefile';
+        };
+
+        function buildFileTree(files, repoId) {
+            const root = { _folders: {}, _files: [] };
+
+            files.forEach((file) => {
+                const parts = file.path.split('/').filter(Boolean);
+                let current = root;
+                let cumulativePath = '';
+
+                for (let i = 0; i < parts.length; i++) {
+                    const part = parts[i];
+                    cumulativePath = cumulativePath ? `${cumulativePath}/${part}` : part;
+                    const isLeaf = i === parts.length - 1;
+
+                    if (isLeaf) {
+                        current._files.push({
+                            name: part,
+                            path: cumulativePath,
+                            file
+                        });
+                    } else {
+                        if (!current._folders[part]) {
+                            current._folders[part] = {
+                                name: part,
+                                path: cumulativePath,
+                                tags: getFolderTags(repoId, cumulativePath),
+                                updatedAt: file.updatedAt || '',
+                                _folders: {},
+                                _files: []
+                            };
+                        } else if (file.updatedAt && file.updatedAt > current._folders[part].updatedAt) {
+                            current._folders[part].updatedAt = file.updatedAt;
+                        }
+                        current = current._folders[part];
+                    }
+                }
+            });
+
             return root;
         }
 
-        function renderTree(tree, container, depth = 0) {
-            const ul = document.createElement('ul');
-            ul.className = 'file-tree';
-            
-            for (const [name, node] of Object.entries(tree)) {
-                if (name === '_file') continue;
-                
-                const li = document.createElement('li');
-                const isFile = node._file;
-                li.className = isFile ? 'file-item file' : 'file-item folder';
-                li.textContent = name;
-                li.style.paddingLeft = `${depth * 15}px`;
-                
-                if (isFile) {
-                    li.dataset.id = node._file.id;
-                    li.addEventListener('click', () => previewFile(node._file));
-                } else {
-                    li.addEventListener('click', () => {
-                        const childUl = li.querySelector('ul');
-                        if (childUl) {
-                            childUl.style.display = childUl.style.display === 'none' ? 'block' : 'none';
+        function renderExplorer() {
+            const container = document.getElementById('fileTree');
+            const prevScrollTop = container.scrollTop;
+
+            if (!activeRepoId) {
+                container.innerHTML = '<div style="padding:16px;color:var(--text-muted);font-size:13px;">Select a repository on the left to explore its files.</div>';
+                return;
+            }
+
+            const sortVal = document.getElementById('fileSortSelect').value;
+            const searchQ = document.getElementById('fileSearchInput').value.trim().toLowerCase();
+            const tagSelect = document.getElementById('fileTagFilter');
+            const selectedTag = tagSelect.value;
+
+            const allTags = new Set();
+            currentRepoFiles.forEach((f) => (f.tags || []).forEach((t) => allTags.add(t)));
+            const folderMap = loadFolderTagsMap()[String(activeRepoId)] || {};
+            Object.values(folderMap).forEach((arr) => (arr || []).forEach((t) => allTags.add(t)));
+
+            tagSelect.innerHTML = '<option value="">All Tags</option>';
+            Array.from(allTags).sort((a, b) => a.localeCompare(b)).forEach((t) => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = `#${t}`;
+                if (t === selectedTag) opt.selected = true;
+                tagSelect.appendChild(opt);
+            });
+
+            const tree = buildFileTree(currentRepoFiles, activeRepoId);
+            const expandedSet = getExpandedSet(activeRepoId);
+            const isFiltering = Boolean(searchQ || tagSelect.value);
+
+            const sortItems = (foldersArr, filesArr) => {
+                const cmp = (a, b) => {
+                    if (sortVal === 'name-desc') return b.name.localeCompare(a.name);
+                    if (sortVal === 'modified-desc') {
+                        return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+                    }
+                    if (sortVal === 'modified-asc') {
+                        return new Date(a.updatedAt || 0).getTime() - new Date(b.updatedAt || 0).getTime();
+                    }
+                    return a.name.localeCompare(b.name);
+                };
+                foldersArr.sort(cmp);
+                filesArr.sort((a, b) => cmp(
+                    { name: a.name, updatedAt: a.file.updatedAt },
+                    { name: b.name, updatedAt: b.file.updatedAt }
+                ));
+            };
+
+            const folderMatchesOrHasMatchingChild = (folderNode) => {
+                if (!isFiltering) return true;
+                const fTags = folderNode.tags || [];
+                const tagOk = !tagSelect.value || fTags.includes(tagSelect.value);
+                const textOk = !searchQ || `${folderNode.name} ${folderNode.path} ${fTags.join(' ')}`.toLowerCase().includes(searchQ);
+                if (tagOk && textOk) return true;
+
+                for (const fileEntry of folderNode._files) {
+                    const tags = fileEntry.file.tags || [];
+                    const fTagOk = !tagSelect.value || tags.includes(tagSelect.value);
+                    const fTextOk = !searchQ || `${fileEntry.name} ${fileEntry.path} ${tags.join(' ')}`.toLowerCase().includes(searchQ);
+                    if (fTagOk && fTextOk) return true;
+                }
+                for (const sub of Object.values(folderNode._folders)) {
+                    if (folderMatchesOrHasMatchingChild(sub)) return true;
+                }
+                return false;
+            };
+
+            const buildDomList = (node, isRoot = false) => {
+                const ul = document.createElement('ul');
+                ul.className = isRoot ? 'file-tree root-tree' : 'file-tree';
+
+                const folders = Object.values(node._folders).filter(folderMatchesOrHasMatchingChild);
+                const files = node._files.filter((fileEntry) => {
+                    if (!isFiltering) return true;
+                    const tags = fileEntry.file.tags || [];
+                    const tagOk = !tagSelect.value || tags.includes(tagSelect.value);
+                    const textOk = !searchQ || `${fileEntry.name} ${fileEntry.path} ${tags.join(' ')}`.toLowerCase().includes(searchQ);
+                    return tagOk && textOk;
+                });
+
+                sortItems(folders, files);
+
+                const renderFolder = (folder) => {
+                    const li = document.createElement('li');
+                    const isOpen = isFiltering ? true : expandedSet.has(folder.path);
+                    const row = document.createElement('div');
+                    row.className = 'tree-node-row';
+
+                    const tagsHtml = (folder.tags || []).map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+                    row.innerHTML = `
+                        <div class="tree-node-left">
+                            <span class="folder-caret">${isOpen ? '▼' : '▶'}</span>
+                            <span>📁</span>
+                            <span class="tree-label"><strong>${escapeHtml(folder.name)}</strong></span>
+                            ${tagsHtml}
+                        </div>
+                        <span class="node-meta">Folder</span>
+                    `;
+
+                    const childUl = buildDomList(folder, false);
+                    childUl.style.display = isOpen ? 'block' : 'none';
+
+                    row.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const currentlyOpen = expandedSet.has(folder.path);
+                        if (currentlyOpen) {
+                            expandedSet.delete(folder.path);
+                            childUl.style.display = 'none';
+                            row.querySelector('.folder-caret').textContent = '▶';
+                        } else {
+                            expandedSet.add(folder.path);
+                            childUl.style.display = 'block';
+                            row.querySelector('.folder-caret').textContent = '▼';
                         }
                     });
+
+                    row.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openContextMenu(e.clientX, e.clientY, [
+                            {
+                                label: 'Tag Folder',
+                                action: () => {
+                                    const existing = getFolderTags(activeRepoId, folder.path);
+                                    const raw = prompt(`Tags for folder "${folder.name}" (comma-separated):`, existing.join(', '));
+                                    if (raw === null) return;
+                                    const nextTags = Array.from(new Set(raw.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)));
+                                    setFolderTags(activeRepoId, folder.path, nextTags);
+                                    renderExplorer();
+                                    showToast('Folder tags updated.');
+                                }
+                            }
+                        ]);
+                    });
+
+                    li.appendChild(row);
+                    li.appendChild(childUl);
+                    ul.appendChild(li);
+                };
+
+                const renderFile = (fileEntry) => {
+                    const li = document.createElement('li');
+                    const row = document.createElement('div');
+                    row.className = 'tree-node-row';
+                    const byteLen = fileEntry.file.data ? (fileEntry.file.data.byteLength || fileEntry.file.data.length || 0) : 0;
+                    const sizeLabel = byteLen >= 1024 ? `${(byteLen / 1024).toFixed(1)} KB` : `${byteLen} B`;
+                    const tagsHtml = (fileEntry.file.tags || []).map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+                    const cfgBadge = isEnvOrConfigFile(fileEntry.name) ? `<span class="env-config-badge">CONFIG/ENV</span>` : '';
+
+                    row.innerHTML = `
+                        <div class="tree-node-left">
+                            <span class="folder-caret"></span>
+                            <span>📄</span>
+                            <span class="tree-label">${escapeHtml(fileEntry.name)}</span>
+                            ${cfgBadge}
+                            ${tagsHtml}
+                        </div>
+                        <span class="node-meta">${sizeLabel}</span>
+                    `;
+
+                    row.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        previewFile(fileEntry.file);
+                    });
+
+                    row.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openContextMenu(e.clientX, e.clientY, [
+                            {
+                                label: 'Open in Fullscreen Viewer',
+                                action: () => previewFile(fileEntry.file)
+                            },
+                            {
+                                label: 'Tag File',
+                                action: async () => {
+                                    const raw = prompt(`Tags for "${fileEntry.name}" (comma-separated):`, (fileEntry.file.tags || []).join(', '));
+                                    if (raw === null) return;
+                                    fileEntry.file.tags = Array.from(new Set(raw.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)));
+                                    await updateFileRecord(fileEntry.file);
+                                    renderExplorer();
+                                    showToast('File tags updated.');
+                                }
+                            }
+                        ]);
+                    });
+
+                    li.appendChild(row);
+                    ul.appendChild(li);
+                };
+
+                if (sortVal === 'folders-asc') {
+                    folders.forEach(renderFolder);
+                    files.forEach(renderFile);
+                } else {
+                    const combined = [
+                        ...folders.map((f) => ({ kind: 'folder', item: f, name: f.name, updatedAt: f.updatedAt })),
+                        ...files.map((fi) => ({ kind: 'file', item: fi, name: fi.name, updatedAt: fi.file.updatedAt }))
+                    ];
+                    combined.sort((a, b) => {
+                        if (sortVal === 'name-desc') return b.name.localeCompare(a.name);
+                        if (sortVal === 'modified-desc') return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+                        if (sortVal === 'modified-asc') return new Date(a.updatedAt || 0).getTime() - new Date(b.updatedAt || 0).getTime();
+                        return a.name.localeCompare(b.name);
+                    });
+                    combined.forEach((entry) => entry.kind === 'folder' ? renderFolder(entry.item) : renderFile(entry.item));
                 }
-                
-                ul.appendChild(li);
-                
-                // Recursively render children
-                if (!isFile && Object.keys(node).length > 1) {
-                    const childContainer = document.createElement('ul');
-                    childContainer.style.display = 'none';
-                    renderTree(node, childContainer, depth + 1);
-                    li.appendChild(childContainer);
-                }
+
+                return ul;
+            };
+
+            container.innerHTML = '';
+            container.appendChild(buildDomList(tree, true));
+            container.scrollTop = prevScrollTop;
+        }
+
+        const contextMenu = document.getElementById('contextMenu');
+
+        function openContextMenu(x, y, items) {
+            contextMenu.innerHTML = '';
+            items.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = item.label;
+                if (item.danger) btn.className = 'ctx-danger';
+                btn.addEventListener('click', () => {
+                    closeContextMenu();
+                    item.action();
+                });
+                contextMenu.appendChild(btn);
+            });
+            contextMenu.style.display = 'block';
+            const rect = contextMenu.getBoundingClientRect();
+            const safeX = Math.min(x, window.innerWidth - rect.width - 8);
+            const safeY = Math.min(y, window.innerHeight - rect.height - 8);
+            contextMenu.style.left = `${Math.max(6, safeX)}px`;
+            contextMenu.style.top = `${Math.max(6, safeY)}px`;
+        }
+
+        function closeContextMenu() {
+            contextMenu.style.display = 'none';
+        }
+
+        document.addEventListener('click', closeContextMenu);
+        window.addEventListener('resize', closeContextMenu);
+
+        let activeViewerObjectUrl = null;
+        let activeViewerFile = null;
+        let activeMarkdownImageUrls = [];
+
+        const isMostlyText = (bytes) => {
+            const sample = bytes.subarray(0, Math.min(bytes.length, 4096));
+            let nonPrintable = 0;
+            for (let i = 0; i < sample.length; i++) {
+                const b = sample[i];
+                if (b === 0) return false;
+                if (b < 7 || (b > 14 && b < 32)) nonPrintable++;
             }
-            
-            container.appendChild(ul);
+            return sample.length === 0 || (nonPrintable / sample.length) < 0.08;
+        };
+
+        function buildCollapsibleJsonDom(value, keyName = null, isRoot = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = isRoot ? 'json-node root-json' : 'json-node';
+
+            const keyPrefix = keyName !== null
+                ? `<span class="json-key">"${escapeHtml(keyName)}"</span>: `
+                : '';
+
+            if (value !== null && typeof value === 'object') {
+                const isArr = Array.isArray(value);
+                const openBrace = isArr ? '[' : '{';
+                const closeBrace = isArr ? ']' : '}';
+                const entries = isArr ? value.map((v, idx) => [String(idx), v]) : Object.entries(value);
+
+                const header = document.createElement('div');
+                header.innerHTML = `<span class="json-toggle">▼ ${keyPrefix}${openBrace} <span style="opacity:0.65;font-size:11.5px;">(${entries.length} ${isArr ? 'items' : 'keys'})</span></span>`;
+
+                const childrenBox = document.createElement('div');
+                childrenBox.className = 'json-children';
+
+                entries.forEach(([k, v], i) => {
+                    const childEl = buildCollapsibleJsonDom(v, isArr ? null : k, false);
+                    if (i < entries.length - 1) {
+                        const comma = document.createElement('span');
+                        comma.textContent = ',';
+                        comma.style.opacity = '0.75';
+                        childEl.appendChild(comma);
+                    }
+                    childrenBox.appendChild(childEl);
+                });
+
+                const footer = document.createElement('div');
+                footer.textContent = closeBrace;
+
+                const toggleEl = header.querySelector('.json-toggle');
+                toggleEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const collapsed = childrenBox.classList.toggle('collapsed');
+                    toggleEl.firstChild.textContent = `${collapsed ? '▶' : '▼'} `;
+                });
+
+                wrapper.appendChild(header);
+                wrapper.appendChild(childrenBox);
+                wrapper.appendChild(footer);
+                return wrapper;
+            }
+
+            let valHtml = `<span class="json-null">null</span>`;
+            if (typeof value === 'string') {
+                valHtml = `<span class="json-str">"${escapeHtml(value)}"</span>`;
+            } else if (typeof value === 'number') {
+                valHtml = `<span class="json-num">${value}</span>`;
+            } else if (typeof value === 'boolean') {
+                valHtml = `<span class="json-bool">${value}</span>`;
+            }
+
+            const leaf = document.createElement('div');
+            leaf.innerHTML = `${keyPrefix}${valHtml}`;
+            wrapper.appendChild(leaf);
+            return wrapper;
+        }
+
+        function colorizeEnvOrConfig(text) {
+            return text.split('\n').map((line) => {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith(';')) {
+                    return `<span class="tok-comment">${escapeHtml(line)}</span>`;
+                }
+                const kvMatch = line.match(/^(\s*[A-Za-z0-9_.-]+)(\s*[:=]\s*)(.*)$/);
+                if (kvMatch) {
+                    const keyPart = `<span class="tok-key">${escapeHtml(kvMatch[1])}</span>`;
+                    const sepPart = `<span class="tok-eq">${escapeHtml(kvMatch[2])}</span>`;
+                    let valRaw = kvMatch[3];
+                    let valHtml;
+                    if (/^(["']).*\1$/.test(valRaw.trim())) {
+                        valHtml = `<span class="tok-str">${escapeHtml(valRaw)}</span>`;
+                    } else if (/^(true|false)$/i.test(valRaw.trim())) {
+                        valHtml = `<span class="tok-bool">${escapeHtml(valRaw)}</span>`;
+                    } else if (/^-?\d+(\.\d+)?$/.test(valRaw.trim())) {
+                        valHtml = `<span class="tok-num">${escapeHtml(valRaw)}</span>`;
+                    } else {
+                        valHtml = `<span class="tok-str">${escapeHtml(valRaw)}</span>`;
+                    }
+                    return `${keyPart}${sepPart}${valHtml}`;
+                }
+                return escapeHtml(line);
+            }).join('\n');
+        }
+
+        function colorizeGeneralCode(text) {
+            const keywords = /\b(const|let|var|function|async|await|return|if|else|for|while|class|import|from|export|default|try|catch|new|typeof|def|struct|impl|pub|fn|package|SELECT|FROM|WHERE)\b/g;
+            return text.split('\n').map((line) => {
+                if (/^\s*(\/\/|#|--)/.test(line)) {
+                    return `<span class="tok-comment">${escapeHtml(line)}</span>`;
+                }
+                return escapeHtml(line)
+                    .replace(keywords, '<span class="tok-kw">$1</span>')
+                    .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+            }).join('\n');
+        }
+
+        function resolveMarkdownImageSrc(rawSrc, mdFilePath) {
+            const trimmed = (rawSrc || '').trim();
+            if (!trimmed) return '';
+            if (/^(https?:\/\/|data:|blob:)/i.test(trimmed)) return trimmed;
+
+            const baseDir = (mdFilePath || '').split('/').slice(0, -1);
+            const relParts = trimmed.replace(/^\.\//, '').split('/');
+            const combined = [...baseDir];
+            for (const part of relParts) {
+                if (!part || part === '.') continue;
+                if (part === '..') combined.pop();
+                else combined.push(part);
+            }
+            const normalizedPath = combined.join('/');
+            const matchedFile = currentRepoFiles.find((f) => f.path === normalizedPath || f.path.endsWith(`/${normalizedPath}`));
+            if (matchedFile) {
+                const ext = (matchedFile.path.split('.').pop() || 'png').toLowerCase();
+                const mime = ext === 'svg' ? 'image/svg+xml' : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
+                const blobUrl = URL.createObjectURL(new Blob([toUint8Array(matchedFile.data)], { type: mime }));
+                activeMarkdownImageUrls.push(blobUrl);
+                return blobUrl;
+            }
+            return trimmed;
+        }
+
+        function renderMarkdownWithHtml(mdText, mdFilePath = '') {
+            activeMarkdownImageUrls.forEach((u) => URL.revokeObjectURL(u));
+            activeMarkdownImageUrls = [];
+
+            const htmlBlocks = [];
+            const stashHtml = (block) => {
+                const idx = htmlBlocks.length;
+                htmlBlocks.push(block);
+                return `@@LWHTMLBLOCK${idx}@@`;
+            };
+
+            let working = mdText.replace(/```([\s\S]*?)```/g, (_, code) =>
+                stashHtml(`<pre><code>${escapeHtml(code.trim())}</code></pre>`)
+            );
+
+            working = working.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, title) => {
+                const resolvedSrc = resolveMarkdownImageSrc(src, mdFilePath);
+                const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
+                return stashHtml(`<img class="md-rendered-img" src="${escapeHtml(resolvedSrc)}" alt="${escapeHtml(alt)}"${titleAttr}>`);
+            });
+
+            working = working.replace(
+                /<(div|section|article|details|summary|header|footer|main|aside|table|figure|figcaption|svg|iframe)([\s\S]*?)<\/\1>/gi,
+                (match) => stashHtml(match)
+            );
+
+            const parts = working.split(/(@@LWHTMLBLOCK\d+@@)/g);
+            const renderedParts = parts.map((part) => {
+                const m = part.match(/^@@LWHTMLBLOCK(\d+)@@$/);
+                if (m) return htmlBlocks[Number(m[1])] || '';
+
+                const safeInline = part
+                    .replace(/<([a-zA-Z][a-zA-Z0-9-]*)(\s+[^>]*)?>/g, (_, tag, attrs) =>
+                        `__OPEN_TAG__${tag}${attrs || ''}__END_OPEN__`
+                    )
+                    .replace(/<\/([a-zA-Z][a-zA-Z0-9-]*)>/g, '__CLOSE_TAG__$1__END_CLOSE__');
+
+                const escaped = safeInline
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+
+                return escaped
+                    .replace(/__OPEN_TAG__([a-zA-Z][a-zA-Z0-9-]*)(.*?)__END_OPEN__/g, '<$1$2>')
+                    .replace(/__CLOSE_TAG__([a-zA-Z][a-zA-Z0-9-]*)__END_CLOSE__/g, '</$1>')
+                    .replace(/^### (.*)$/gm, '<h3>$1</h3>')
+                    .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+                    .replace(/^# (.*)$/gm, '<h1>$1</h1>')
+                    .replace(/^\s*---+\s*$/gm, '<hr>')
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                    .replace(/`([^`]+)`/g, '<code>$1</code>')
+                    .replace(/\n{2,}/g, '<br><br>');
+            });
+
+            return renderedParts.join('');
         }
 
         function previewFile(file) {
-            fileNameEl.textContent = file.path.split('/').pop();
-            
-            // Handle text files
-            if (typeof file.data === 'string') {
-                fileContentEl.textContent = file.data;
-            } 
-            // Handle binary files
-            else {
-                try {
-                    const decoder = new TextDecoder('utf-8');
-                    fileContentEl.textContent = decoder.decode(file.data);
-                } catch {
-                    fileContentEl.textContent = "⚠️ Binary file preview not supported";
+            if (activeViewerObjectUrl) {
+                URL.revokeObjectURL(activeViewerObjectUrl);
+                activeViewerObjectUrl = null;
+            }
+            activeMarkdownImageUrls.forEach((u) => URL.revokeObjectURL(u));
+            activeMarkdownImageUrls = [];
+            activeViewerFile = file;
+
+            const modal = document.getElementById('previewModal');
+            const viewerBody = document.getElementById('viewerBody');
+            const badge = document.getElementById('viewerTypeBadge');
+            const toggleBtn = document.getElementById('toggleViewerModeBtn');
+            toggleBtn.style.display = 'none';
+            toggleBtn.onclick = null;
+
+            const shortName = file.path.split('/').pop();
+            const ext = (shortName.includes('.') ? shortName.split('.').pop() : '').toLowerCase();
+            document.getElementById('fileName').textContent = file.path;
+
+            const bytes = toUint8Array(file.data);
+            viewerBody.innerHTML = '';
+
+            if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'svg'].includes(ext)) {
+                const mime = ext === 'svg' ? 'image/svg+xml' : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
+                activeViewerObjectUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                badge.textContent = `IMAGE (${ext.toUpperCase()}) • READ-ONLY`;
+                viewerBody.innerHTML = `<div class="media-stage"><img src="${activeViewerObjectUrl}" alt="${escapeHtml(shortName)}"></div>`;
+            } else if (ext === 'pdf') {
+                activeViewerObjectUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+                badge.textContent = 'PDF • READ-ONLY';
+                viewerBody.innerHTML = `<div class="media-stage" style="padding:0;"><iframe src="${activeViewerObjectUrl}" title="${escapeHtml(shortName)}"></iframe></div>`;
+            } else if (['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'].includes(ext)) {
+                activeViewerObjectUrl = URL.createObjectURL(new Blob([bytes], { type: `audio/${ext === 'mp3' ? 'mpeg' : ext}` }));
+                badge.textContent = `AUDIO (${ext.toUpperCase()}) • READ-ONLY`;
+                viewerBody.innerHTML = `<div class="media-stage"><audio controls autoplay src="${activeViewerObjectUrl}" style="width:min(640px,100%);"></audio></div>`;
+            } else if (['mp4', 'webm', 'mov', 'ogv'].includes(ext)) {
+                activeViewerObjectUrl = URL.createObjectURL(new Blob([bytes], { type: `video/${ext === 'mov' ? 'mp4' : ext}` }));
+                badge.textContent = `VIDEO (${ext.toUpperCase()}) • READ-ONLY`;
+                viewerBody.innerHTML = `<div class="media-stage"><video controls src="${activeViewerObjectUrl}" style="max-width:100%;max-height:100%;"></video></div>`;
+            } else if (ext === 'json') {
+                const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                badge.textContent = 'JSON NODES • READ-ONLY';
+                let parsed = null;
+                try { parsed = JSON.parse(text); } catch { parsed = null; }
+
+                if (parsed !== null && typeof parsed === 'object') {
+                    let showTree = true;
+                    toggleBtn.style.display = 'inline-flex';
+                    toggleBtn.textContent = 'Switch to Raw JSON';
+                    const renderJsonView = () => {
+                        viewerBody.innerHTML = '';
+                        if (showTree) {
+                            const box = document.createElement('div');
+                            box.className = 'json-tree-box';
+                            box.contentEditable = 'false';
+                            box.appendChild(buildCollapsibleJsonDom(parsed, null, true));
+                            viewerBody.appendChild(box);
+                            toggleBtn.textContent = 'Switch to Raw JSON';
+                        } else {
+                            viewerBody.innerHTML = `<pre class="code-view" contenteditable="false">${escapeHtml(JSON.stringify(parsed, null, 2))}</pre>`;
+                            toggleBtn.textContent = 'Switch to Collapsible Nodes';
+                        }
+                    };
+                    toggleBtn.onclick = () => { showTree = !showTree; renderJsonView(); };
+                    renderJsonView();
+                } else {
+                    viewerBody.innerHTML = `<pre class="code-view" contenteditable="false">${escapeHtml(text)}</pre>`;
                 }
-            }
-            previewModal.style.display = 'flex';
-        }
-
-        function clearAllRepos() {
-            if (confirm("Delete ALL repositories and files?")) {
-                const transaction = db.transaction([REPO_STORE, FILE_STORE], 'readwrite');
-                transaction.objectStore(REPO_STORE).clear();
-                transaction.objectStore(FILE_STORE).clear();
-                transaction.oncomplete = () => {
-                    repoContainer.innerHTML = '';
-                    fileTree.innerHTML = '';
+            } else if (isEnvOrConfigFile(shortName)) {
+                const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                badge.textContent = 'ENV / CONFIG • READ-ONLY';
+                viewerBody.innerHTML = `<pre class="code-view env-config-theme" contenteditable="false">${colorizeEnvOrConfig(text)}</pre>`;
+            } else if (['md', 'markdown'].includes(ext)) {
+                const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                badge.textContent = 'MARKDOWN + HTML • READ-ONLY';
+                let showRendered = true;
+                toggleBtn.style.display = 'inline-flex';
+                toggleBtn.textContent = 'View Raw Source';
+                const renderMdView = () => {
+                    viewerBody.innerHTML = showRendered
+                        ? `<div class="md-preview">${renderMarkdownWithHtml(text, file.path)}</div>`
+                        : `<pre class="code-view" contenteditable="false">${colorizeGeneralCode(text)}</pre>`;
+                    toggleBtn.textContent = showRendered ? 'View Raw Source' : 'View Rendered';
                 };
+                toggleBtn.onclick = () => { showRendered = !showRendered; renderMdView(); };
+                renderMdView();
+            } else if (['html', 'htm'].includes(ext)) {
+                const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                badge.textContent = 'HTML • READ-ONLY';
+                let showPreview = true;
+                toggleBtn.style.display = 'inline-flex';
+                toggleBtn.textContent = 'View Source';
+                const renderHtmlView = () => {
+                    viewerBody.innerHTML = showPreview
+                        ? `<div class="media-stage" style="padding:0;"><iframe sandbox="" srcdoc="${escapeHtml(text)}"></iframe></div>`
+                        : `<pre class="code-view" contenteditable="false">${colorizeGeneralCode(text)}</pre>`;
+                    toggleBtn.textContent = showPreview ? 'View Source' : 'View Rendered';
+                };
+                toggleBtn.onclick = () => { showPreview = !showPreview; renderHtmlView(); };
+                renderHtmlView();
+            } else if (['csv', 'tsv'].includes(ext)) {
+                const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                const sep = ext === 'tsv' ? '\t' : ',';
+                const rows = text.split(/\r?\n/).filter((r) => r.trim().length > 0).slice(0, 500);
+                badge.textContent = `${ext.toUpperCase()} • READ-ONLY`;
+                const tableRows = rows.map((r, idx) => {
+                    const cells = r.split(sep).map((c) => idx === 0 ? `<th>${escapeHtml(c)}</th>` : `<td>${escapeHtml(c)}</td>`).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('');
+                viewerBody.innerHTML = `<div style="overflow:auto;flex:1;"><table class="csv-table">${tableRows}</table></div>`;
+            } else if (isMostlyText(bytes)) {
+                const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                badge.textContent = `${ext ? ext.toUpperCase() : 'CODE'} • READ-ONLY`;
+                viewerBody.innerHTML = `<pre class="code-view" contenteditable="false">${colorizeGeneralCode(text)}</pre>`;
+            } else {
+                const hexLines = [];
+                const slice = bytes.subarray(0, Math.min(bytes.length, 16384));
+                for (let i = 0; i < slice.length; i += 16) {
+                    const chunk = slice.subarray(i, i + 16);
+                    const hex = Array.from(chunk).map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(47, ' ');
+                    const ascii = Array.from(chunk).map((b) => (b >= 32 && b <= 126 ? String.fromCharCode(b) : '.')).join('');
+                    hexLines.push(`${i.toString(16).padStart(8, '0')}  ${hex}  |${ascii}|`);
+                }
+                badge.textContent = `BINARY (${bytes.length} B) • READ-ONLY`;
+                viewerBody.innerHTML = `<pre class="code-view" contenteditable="false">${escapeHtml(hexLines.join('\n'))}</pre>`;
+            }
+
+            modal.classList.add('open');
+        }
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('previewModal').classList.remove('open');
+            if (activeViewerObjectUrl) {
+                URL.revokeObjectURL(activeViewerObjectUrl);
+                activeViewerObjectUrl = null;
+            }
+            activeMarkdownImageUrls.forEach((u) => URL.revokeObjectURL(u));
+            activeMarkdownImageUrls = [];
+        });
+
+        document.getElementById('downloadFileBtn').addEventListener('click', () => {
+            if (!activeViewerFile) return;
+            const bytes = toUint8Array(activeViewerFile.data);
+            const url = URL.createObjectURL(new Blob([bytes]));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = activeViewerFile.path.split('/').pop();
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        async function openGitInfoModal() {
+            if (!activeRepoId) {
+                showToast('Select a repository first.');
+                return;
+            }
+            const repos = await getAllRepos();
+            const repo = repos.find((r) => r.id === activeRepoId);
+            if (!repo) return;
+
+            document.getElementById('gitModalTitle').textContent = `Git Info & Versions — ${repo.name}`;
+            const snapshots = await getSnapshotsForRepo(repo.id);
+            const body = document.getElementById('gitModalBody');
+
+            const remoteCommitsHtml = (repo.remoteCommits && repo.remoteCommits.length > 0)
+                ? repo.remoteCommits.map((c) => `
+                    <div class="commit-item">
+                        <div>
+                            <strong>[${escapeHtml(c.sha)}]</strong> ${escapeHtml(c.message)}
+                            <div class="repo-sub">Author: ${escapeHtml(c.author)} • ${new Date(c.date).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `).join('')
+                : '<div class="repo-sub">No upstream remote commit log recorded for this repository.</div>';
+
+            const snapshotsHtml = snapshots.length > 0
+                ? snapshots.map((s) => `
+                    <div class="commit-item">
+                        <div>
+                            <strong>Version #${s.id}: ${escapeHtml(s.message)}</strong>
+                            <div class="repo-sub">Recorded: ${new Date(s.createdAt).toLocaleString()} • ${s.fileCount} files</div>
+                        </div>
+                    </div>
+                `).join('')
+                : '<div class="repo-sub">No local version checkpoints yet. Click "Commit Snapshot Now" to save one.</div>';
+
+            body.innerHTML = `
+                <div class="panel-card">
+                    <h3>Repository Metadata</h3>
+                    <div class="repo-sub" style="font-size:12.5px;line-height:1.7;">
+                        <strong>Name:</strong> ${escapeHtml(repo.name)}<br>
+                        <strong>Source:</strong> ${escapeHtml(repo.source || 'ZIP')}<br>
+                        <strong>Remote URL:</strong> ${escapeHtml(repo.url || 'Local / Archive')}<br>
+                        <strong>Branch:</strong> ${escapeHtml(repo.branch || 'N/A')}<br>
+                        <strong>Last Modified:</strong> ${new Date(repo.updatedAt || repo.timestamp).toLocaleString()}<br>
+                        <strong>Current File Count:</strong> ${currentRepoFiles.length}
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <h3>Saved Version Checkpoints</h3>
+                    <div id="snapshotsContainer">${snapshotsHtml}</div>
+                </div>
+                <div class="panel-card">
+                    <h3>Upstream Git Commits</h3>
+                    <div>${remoteCommitsHtml}</div>
+                </div>
+            `;
+
+            document.getElementById('gitInfoModal').classList.add('open');
+        }
+
+        document.getElementById('openGitInfoBtn').addEventListener('click', openGitInfoModal);
+        document.getElementById('closeGitModal').addEventListener('click', () => {
+            document.getElementById('gitInfoModal').classList.remove('open');
+        });
+        document.getElementById('createSnapshotBtn').addEventListener('click', async () => {
+            if (!activeRepoId) return;
+            const msg = prompt('Commit snapshot message:', `Snapshot @ ${new Date().toLocaleTimeString()}`);
+            if (msg === null) return;
+            await recordRepoSnapshot(activeRepoId, msg.trim() || 'Manual snapshot', currentRepoFiles);
+            showToast('Snapshot checkpoint recorded.');
+            openGitInfoModal();
+        });
+
+        const cronLogs = [];
+        const appendCronLog = (msg) => {
+            const line = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            cronLogs.unshift(line);
+            if (cronLogs.length > 80) cronLogs.length = 80;
+            const pre = document.getElementById('cronLogsPre');
+            if (pre) pre.textContent = cronLogs.join('\n');
+        };
+
+        async function upsertRepoFilePath(repoId, filePath, contentStringOrBytes) {
+            const existingFiles = await getFilesForRepo(repoId);
+            const match = existingFiles.find((f) => f.path === filePath);
+            const dataBytes = typeof contentStringOrBytes === 'string'
+                ? new TextEncoder().encode(contentStringOrBytes)
+                : contentStringOrBytes;
+            const nowIso = new Date().toISOString();
+
+            if (match) {
+                match.data = dataBytes;
+                match.updatedAt = nowIso;
+                await updateFileRecord(match);
+            } else {
+                await saveFile(repoId, filePath, dataBytes, ['cron'], nowIso);
             }
         }
 
-        // Initialize app
+        async function executeCronJob(job) {
+            const repos = await getAllRepos();
+            const repo = repos.find((r) => r.id === job.repoId);
+            if (!repo) return;
+
+            appendCronLog(`Running "${job.name}" (${job.action}) -> fetching ${job.url}`);
+            let fetchedText = '';
+            let fetchedJson = null;
+
+            if (job.url && job.url.trim()) {
+                const resp = await fetch(job.url.trim());
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                fetchedText = await resp.text();
+                try { fetchedJson = JSON.parse(fetchedText); } catch {}
+            }
+
+            const repoFiles = await getFilesForRepo(repo.id);
+            const targetPath = (job.scriptOrTarget || '').trim();
+
+            if (job.action === 'save_file') {
+                const outPath = targetPath || 'cron/fetched-payload.txt';
+                await upsertRepoFilePath(repo.id, outPath, fetchedText);
+                appendCronLog(`Saved fetched payload to ${outPath} (${fetchedText.length} chars).`);
+            } else if (job.action === 'build_webapp') {
+                const title = (fetchedJson && (fetchedJson.name || fetchedJson.title)) || repo.name;
+                const builtHtml = [
+                    '<!DOCTYPE html>',
+                    '<html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title></head>',
+                    '<body>',
+                    `<h1>Built Web App: ${escapeHtml(title)}</h1>`,
+                    `<p>Built at ${new Date().toISOString()} from ${repoFiles.length} repo files.</p>`,
+                    `<pre>${escapeHtml(fetchedText.slice(0, 4000))}</pre>`,
+                    '</body></html>'
+                ].join('\n');
+                await upsertRepoFilePath(repo.id, targetPath || 'dist/index.html', builtHtml);
+                appendCronLog(`Built web app bundle at ${targetPath || 'dist/index.html'}.`);
+            } else if (job.action === 'run_wasm') {
+                const minimalWasm = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+                const mod = await WebAssembly.instantiate(minimalWasm);
+                const resultReport = {
+                    engine: 'WebAssembly',
+                    instantiated: Boolean(mod && mod.instance),
+                    fetchedBytes: fetchedText.length,
+                    executedAt: new Date().toISOString()
+                };
+                await upsertRepoFilePath(repo.id, targetPath || 'wasm/last-run.json', JSON.stringify(resultReport, null, 2));
+                appendCronLog(`Executed WASM task; wrote ${targetPath || 'wasm/last-run.json'}.`);
+            } else if (job.action === 'custom_js') {
+                const fn = new Function('fetchedText', 'fetchedJson', 'repoFiles', 'repo', job.scriptOrTarget || 'return fetchedText;');
+                const output = await fn(fetchedText, fetchedJson, repoFiles, repo);
+                const outStr = typeof output === 'string' ? output : JSON.stringify(output ?? { ok: true }, null, 2);
+                await upsertRepoFilePath(repo.id, `cron/${job.id}-output.json`, outStr);
+                appendCronLog(`Custom JS action completed for "${job.name}".`);
+            }
+
+            job.lastRun = new Date().toISOString();
+            const allJobs = loadCronJobs().map((item) => item.id === job.id ? job : item);
+            saveCronJobs(allJobs);
+
+            if (activeRepoId === repo.id) {
+                currentRepoFiles = await getFilesForRepo(repo.id);
+                renderExplorer();
+            }
+            await refreshAnalyticsBar();
+        }
+
+        function startCronTimer(job) {
+            stopCronTimer(job.id);
+            if (!job.enabled) return;
+            const intervalMs = Math.max(5, Number(job.intervalSec) || 60) * 1000;
+            const timerId = setInterval(async () => {
+                try {
+                    await executeCronJob(job);
+                    if (document.getElementById('cronModal').classList.contains('open')) {
+                        renderCronJobsList();
+                    }
+                } catch (err) {
+                    appendCronLog(`Cron "${job.name}" error: ${err.message}`);
+                }
+            }, intervalMs);
+            activeCronTimers.set(job.id, timerId);
+        }
+
+        function stopCronTimer(jobId) {
+            const existing = activeCronTimers.get(jobId);
+            if (existing) {
+                clearInterval(existing);
+                activeCronTimers.delete(jobId);
+            }
+        }
+
+        function renderCronJobsList() {
+            const listEl = document.getElementById('cronJobsList');
+            if (!activeRepoId) {
+                listEl.innerHTML = '<div class="repo-sub">Select a repository first.</div>';
+                return;
+            }
+            const jobs = loadCronJobs().filter((j) => j.repoId === activeRepoId);
+            if (jobs.length === 0) {
+                listEl.innerHTML = '<div class="repo-sub">No cronjobs configured for this repository yet.</div>';
+                return;
+            }
+
+            listEl.innerHTML = jobs.map((job) => `
+                <div class="commit-item">
+                    <div>
+                        <strong>${escapeHtml(job.name)}</strong> <span class="accent-pill">${escapeHtml(job.action)}</span>
+                        <div class="repo-sub">URL: ${escapeHtml(job.url)} • Every ${job.intervalSec}s • ${job.enabled ? 'ACTIVE' : 'PAUSED'}${job.lastRun ? ` • Last: ${new Date(job.lastRun).toLocaleTimeString()}` : ''}</div>
+                    </div>
+                    <div class="explorer-btn-group">
+                        <button type="button" class="btn-sm run-now-btn" data-id="${job.id}">Run Now</button>
+                        <button type="button" class="btn-sm btn-outline toggle-cron-btn" data-id="${job.id}">${job.enabled ? 'Pause' : 'Resume'}</button>
+                        <button type="button" class="btn-sm btn-red del-cron-btn" data-id="${job.id}">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.run-now-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const target = loadCronJobs().find((j) => j.id === btn.dataset.id);
+                    if (!target) return;
+                    try {
+                        await executeCronJob(target);
+                        renderCronJobsList();
+                        showToast(`Executed "${target.name}"`);
+                    } catch (err) {
+                        appendCronLog(`Manual run error: ${err.message}`);
+                        showToast(`Cron error: ${err.message}`);
+                    }
+                });
+            });
+
+            listEl.querySelectorAll('.toggle-cron-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const all = loadCronJobs();
+                    const found = all.find((j) => j.id === btn.dataset.id);
+                    if (!found) return;
+                    found.enabled = !found.enabled;
+                    saveCronJobs(all);
+                    if (found.enabled) startCronTimer(found);
+                    else stopCronTimer(found.id);
+                    renderCronJobsList();
+                });
+            });
+
+            listEl.querySelectorAll('.del-cron-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    stopCronTimer(btn.dataset.id);
+                    const remaining = loadCronJobs().filter((j) => j.id !== btn.dataset.id);
+                    saveCronJobs(remaining);
+                    renderCronJobsList();
+                });
+            });
+        }
+
+        document.getElementById('openCronBtn').addEventListener('click', async () => {
+            if (!activeRepoId) {
+                showToast('Select a repository first.');
+                return;
+            }
+            const repos = await getAllRepos();
+            const repo = repos.find((r) => r.id === activeRepoId);
+            document.getElementById('cronModalTitle').textContent = `Cronjobs & Action Tasks — ${repo ? repo.name : ''}`;
+            renderCronJobsList();
+            document.getElementById('cronModal').classList.add('open');
+        });
+
+        document.getElementById('closeCronModal').addEventListener('click', () => {
+            document.getElementById('cronModal').classList.remove('open');
+        });
+
+        document.getElementById('addCronJobBtn').addEventListener('click', () => {
+            if (!activeRepoId) {
+                showToast('Select a repository first.');
+                return;
+            }
+            const name = document.getElementById('cronNameInput').value.trim() || `Job-${Date.now().toString().slice(-4)}`;
+            const url = document.getElementById('cronUrlInput').value.trim();
+            const intervalSec = Math.max(5, Number(document.getElementById('cronIntervalInput').value) || 60);
+            const action = document.getElementById('cronActionSelect').value;
+            const scriptOrTarget = document.getElementById('cronScriptInput').value;
+
+            const job = {
+                id: `cron_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                repoId: activeRepoId,
+                name,
+                url,
+                intervalSec,
+                action,
+                scriptOrTarget,
+                enabled: true,
+                lastRun: null
+            };
+
+            const jobs = loadCronJobs();
+            jobs.push(job);
+            saveCronJobs(jobs);
+            startCronTimer(job);
+            appendCronLog(`Added & started cronjob "${job.name}" every ${job.intervalSec}s (${job.action}).`);
+            document.getElementById('cronNameInput').value = '';
+            document.getElementById('cronUrlInput').value = '';
+            document.getElementById('cronScriptInput').value = '';
+            renderCronJobsList();
+            showToast(`Cronjob "${job.name}" started.`);
+        });
+
+        function extractDriveFileId(rawInput) {
+            const val = (rawInput || '').trim();
+            if (!val) return '';
+            const match = val.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || val.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+            return match ? match[1] : val;
+        }
+
+        function setDriveStatus(msg) {
+            const el = document.getElementById('gdriveSyncStatus');
+            if (el) el.textContent = `Status: ${msg}`;
+        }
+
+        function populateSettingsInputs() {
+            const cfg = loadDriveSettings();
+            document.getElementById('gdriveTokenInput').value = cfg.accessToken || '';
+            document.getElementById('gdriveFileIdInput').value = cfg.fileId || '';
+            document.getElementById('gdrivePollSecInput').value = cfg.pollSec || 60;
+            document.getElementById('gdriveAutoSyncCheckbox').checked = Boolean(cfg.autoSync);
+
+            const dd = document.getElementById('gdriveArchiveDropdown');
+            if (cfg.fileId && !Array.from(dd.options).some((o) => o.value === cfg.fileId)) {
+                const opt = document.createElement('option');
+                opt.value = cfg.fileId;
+                opt.textContent = cfg.fileName || `Archive (${cfg.fileId})`;
+                opt.selected = true;
+                dd.appendChild(opt);
+            } else if (cfg.fileId) {
+                dd.value = cfg.fileId;
+            }
+        }
+
+        async function listDriveArchiveFiles() {
+            const token = document.getElementById('gdriveTokenInput').value.trim();
+            if (!token) {
+                showToast('Enter a Google OAuth access token first.');
+                return;
+            }
+            setDriveStatus('Listing Google Drive .zip archives...');
+            const q = encodeURIComponent("name contains '.zip' and trashed = false");
+            const resp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=30`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!resp.ok) {
+                setDriveStatus(`Drive list error (${resp.status}).`);
+                throw new Error(`Google Drive API error (${resp.status})`);
+            }
+            const data = await resp.json();
+            const dd = document.getElementById('gdriveArchiveDropdown');
+            dd.innerHTML = '<option value="">-- Select a Google Drive Archive (.zip) --</option>';
+            (data.files || []).forEach((f) => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = `${f.name} (${new Date(f.modifiedTime || Date.now()).toLocaleString()})`;
+                dd.appendChild(opt);
+            });
+            if (dd.options.length > 1 && !document.getElementById('gdriveFileIdInput').value.trim()) {
+                dd.selectedIndex = 1;
+                document.getElementById('gdriveFileIdInput').value = dd.value;
+            }
+            setDriveStatus(`Found ${(data.files || []).length} Drive archive(s).`);
+        }
+
+        async function uploadCurrentArchiveToDrive() {
+            const token = document.getElementById('gdriveTokenInput').value.trim();
+            if (!token) {
+                showToast('Enter a Google OAuth access token first.');
+                return;
+            }
+            setDriveStatus('Building IndexedDB archive and uploading to Google Drive...');
+            const zipBytes = await buildFullArchiveZipBytes();
+            const existingId = extractDriveFileId(document.getElementById('gdriveFileIdInput').value);
+            const fileName = `linupweb-shared-archive-${new Date().toISOString().slice(0, 10)}.zip`;
+
+            let resp;
+            if (existingId) {
+                resp = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media&fields=id,name,modifiedTime`, {
+                    method: 'PATCH',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/zip'
+                    },
+                    body: zipBytes
+                });
+            } else {
+                const boundary = 'LinupWebDriveBoundary' + Date.now();
+                const metaPart = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: fileName, mimeType: 'application/zip' })}\r\n`;
+                const mediaHeader = `--${boundary}\r\nContent-Type: application/zip\r\n\r\n`;
+                const closing = `\r\n--${boundary}--`;
+                const bodyBlob = new Blob([metaPart, mediaHeader, zipBytes, closing], { type: `multipart/related; boundary=${boundary}` });
+
+                resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: bodyBlob
+                });
+            }
+
+            if (!resp.ok) {
+                setDriveStatus(`Upload failed (${resp.status}).`);
+                throw new Error(`Drive upload error (${resp.status})`);
+            }
+
+            const result = await resp.json();
+            lastKnownDriveModifiedTime = result.modifiedTime || new Date().toISOString();
+            document.getElementById('gdriveFileIdInput').value = result.id;
+
+            const cfg = loadDriveSettings();
+            cfg.accessToken = token;
+            cfg.fileId = result.id;
+            cfg.fileName = result.name || fileName;
+            saveDriveSettings(cfg);
+            setDriveStatus(`Uploaded ${result.name || result.id} (${new Date(lastKnownDriveModifiedTime).toLocaleTimeString()}).`);
+            showToast('Uploaded shared archive to Google Drive.');
+        }
+
+        async function checkAndSyncDriveArchive(forceApply = false) {
+            const cfg = loadDriveSettings();
+            const token = (cfg.accessToken || '').trim();
+            const fileId = extractDriveFileId(cfg.fileId || '');
+            if (!token || !fileId) return;
+
+            const metaResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,modifiedTime`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!metaResp.ok) {
+                setDriveStatus(`Drive poll error (${metaResp.status}).`);
+                return;
+            }
+            const meta = await metaResp.json();
+            const remoteMod = meta.modifiedTime || '';
+
+            if (!forceApply && lastKnownDriveModifiedTime && remoteMod === lastKnownDriveModifiedTime) {
+                setDriveStatus(`Up to date (${meta.name || fileId}) @ ${new Date().toLocaleTimeString()}`);
+                return;
+            }
+
+            setDriveStatus(`Downloading updated Drive archive (${meta.name || fileId})...`);
+            const dlResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!dlResp.ok) {
+                setDriveStatus(`Drive download error (${dlResp.status}).`);
+                return;
+            }
+
+            const buf = await dlResp.arrayBuffer();
+            const importedLast = await importArchiveZipBytes(new Uint8Array(buf), meta.name || `${fileId}.zip`, true);
+            lastKnownDriveModifiedTime = remoteMod || new Date().toISOString();
+
+            await loadRepos();
+            await refreshAnalyticsBar();
+            if (importedLast) {
+                await selectRepo(importedLast.id, importedLast.name);
+            }
+            setDriveStatus(`Synced all entries from ${meta.name || fileId} @ ${new Date().toLocaleTimeString()}`);
+            showToast('Automatically synced LinupWeb entries from Google Drive.');
+        }
+
+        function restartDriveSyncLoop() {
+            if (driveSyncTimer) {
+                clearInterval(driveSyncTimer);
+                driveSyncTimer = null;
+            }
+            const cfg = loadDriveSettings();
+            if (!cfg.autoSync || !cfg.accessToken || !cfg.fileId) return;
+            const intervalMs = Math.max(10, Number(cfg.pollSec) || 60) * 1000;
+            driveSyncTimer = setInterval(() => {
+                checkAndSyncDriveArchive(false).catch((err) => setDriveStatus(err.message));
+            }, intervalMs);
+        }
+
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+            populateSettingsInputs();
+            document.getElementById('settingsModal').classList.add('open');
+        });
+
+        document.getElementById('closeSettingsModal').addEventListener('click', () => {
+            document.getElementById('settingsModal').classList.remove('open');
+        });
+
+        document.getElementById('gdriveArchiveDropdown').addEventListener('change', (e) => {
+            if (e.target.value) {
+                document.getElementById('gdriveFileIdInput').value = e.target.value;
+            }
+        });
+
+        document.getElementById('refreshDriveFilesBtn').addEventListener('click', () => {
+            listDriveArchiveFiles().catch((err) => showToast(err.message));
+        });
+
+        document.getElementById('uploadDriveArchiveBtn').addEventListener('click', () => {
+            uploadCurrentArchiveToDrive().catch((err) => showToast(err.message));
+        });
+
+        document.getElementById('pullDriveArchiveBtn').addEventListener('click', async () => {
+            const cfg = Object.assign(loadDriveSettings(), {
+                accessToken: document.getElementById('gdriveTokenInput').value.trim(),
+                fileId: extractDriveFileId(document.getElementById('gdriveFileIdInput').value),
+                pollSec: Math.max(10, Number(document.getElementById('gdrivePollSecInput').value) || 60),
+                autoSync: document.getElementById('gdriveAutoSyncCheckbox').checked
+            });
+            saveDriveSettings(cfg);
+            await checkAndSyncDriveArchive(true);
+        });
+
+        document.getElementById('saveDriveSettingsBtn').addEventListener('click', async () => {
+            const dd = document.getElementById('gdriveArchiveDropdown');
+            const selectedOpt = dd.options[dd.selectedIndex];
+            const cfg = {
+                accessToken: document.getElementById('gdriveTokenInput').value.trim(),
+                fileId: extractDriveFileId(document.getElementById('gdriveFileIdInput').value || dd.value),
+                fileName: selectedOpt ? selectedOpt.textContent : '',
+                pollSec: Math.max(10, Number(document.getElementById('gdrivePollSecInput').value) || 60),
+                autoSync: document.getElementById('gdriveAutoSyncCheckbox').checked
+            };
+            saveDriveSettings(cfg);
+            restartDriveSyncLoop();
+            if (cfg.autoSync && cfg.accessToken && cfg.fileId) {
+                await checkAndSyncDriveArchive(true);
+            }
+            showToast('Saved Google Drive settings.');
+        });
+
+        async function clearAllStoresQuietly() {
+            for (const id of activeCronTimers.keys()) stopCronTimer(id);
+            localStorage.removeItem(CRON_STORAGE_KEY);
+            localStorage.removeItem(FOLDER_TAGS_KEY);
+
+            await new Promise((resolve) => {
+                const tx = db.transaction([REPO_STORE, FILE_STORE, SNAPSHOT_STORE], 'readwrite');
+                tx.objectStore(REPO_STORE).clear();
+                tx.objectStore(FILE_STORE).clear();
+                tx.objectStore(SNAPSHOT_STORE).clear();
+                tx.oncomplete = resolve;
+            });
+
+            activeRepoId = null;
+            currentRepoFiles = [];
+            expandedFoldersByRepo.clear();
+            document.getElementById('activeRepoBadge').textContent = 'No Repo Selected';
+            document.getElementById('updateRepoBtn').disabled = true;
+            document.getElementById('fileTree').innerHTML = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('metricInfoModal').classList.contains('open')) document.getElementById('closeMetricModal').click();
+                if (document.getElementById('previewModal').classList.contains('open')) document.getElementById('closeModal').click();
+                if (document.getElementById('gitInfoModal').classList.contains('open')) document.getElementById('closeGitModal').click();
+                if (document.getElementById('cronModal').classList.contains('open')) document.getElementById('closeCronModal').click();
+                if (document.getElementById('settingsModal').classList.contains('open')) document.getElementById('closeSettingsModal').click();
+            }
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', async () => {
+            if (!confirm('Delete ALL repositories, files, snapshots, and cronjobs?')) return;
+            await clearAllStoresQuietly();
+            await loadRepos();
+            await refreshAnalyticsBar();
+            showToast('All repositories cleared.');
+        });
+
+        document.getElementById('repoSortSelect').addEventListener('change', loadRepos);
+        document.getElementById('repoSearchInput').addEventListener('input', loadRepos);
+        document.getElementById('repoTagFilter').addEventListener('change', loadRepos);
+
+        document.getElementById('fileSortSelect').addEventListener('change', renderExplorer);
+        document.getElementById('fileSearchInput').addEventListener('input', renderExplorer);
+        document.getElementById('fileTagFilter').addEventListener('change', renderExplorer);
+
         window.addEventListener('DOMContentLoaded', async () => {
+            applyStoredTheme();
             await initDB();
-            loadRepos();
+            const repos = await getAllRepos();
+            await loadRepos();
+            await refreshAnalyticsBar();
+            loadCronJobs().forEach((job) => {
+                if (job.enabled) startCronTimer(job);
+            });
+            restartDriveSyncLoop();
+            if (repos.length > 0) {
+                await selectRepo(repos[0].id, repos[0].name);
+            } else {
+                document.getElementById('updateRepoBtn').disabled = true;
+            }
         });
     </script>
 </body>
